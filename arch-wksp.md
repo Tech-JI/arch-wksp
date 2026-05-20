@@ -2,7 +2,7 @@
 
 > I use Arch btw.
 
-本文档参考 `arch-guide/`（派生自 [ArchLinuxTutorial](https://github.com/ArchLinuxStudio/ArchLinuxTutorial)），面向**已经装好 Windows 10/11，想在同一台机器上再装一份 Arch Linux** 的读者。
+本文档参考[ArchLinuxTutorial](https://github.com/ArchLinuxStudio/ArchLinuxTutorial)，面向**已经装好 Windows 10/11，想在同一台机器上再装一份 Arch Linux** 的读者。
 
 默认方案：
 
@@ -1289,7 +1289,7 @@ sudo pacman -S fcitx5-pinyin-zhwiki   # 中文维基词库
 - [Installation guide（ArchWiki）](https://wiki.archlinux.org/title/Installation_guide_(%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87))
 - [GRUB（ArchWiki）](https://wiki.archlinux.org/title/GRUB_(%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87))
 - [Btrfs（ArchWiki）](https://wiki.archlinux.org/title/Btrfs_(%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87))
-- 本仓库 `arch-guide/` 目录下的完整中文教程（派生自 [ArchLinuxStudio/ArchLinuxTutorial](https://github.com/ArchLinuxStudio/ArchLinuxTutorial)）
+- [ArchLinuxTutorial](https://github.com/ArchLinuxStudio/ArchLinuxTutorial)
 
 ---
 
