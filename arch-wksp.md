@@ -4,23 +4,130 @@
 
 ---
 
+## 目录
+
+- [第零部分：认识 Arch Linux](#第零部分认识-arch-linux)
+  - [0.1 它从哪里来](#01-它从哪里来)
+  - [0.2 Arch 的几个核心特征](#02-arch-的几个核心特征)
+  - [0.3 和其他主流发行版的差别](#03-和其他主流发行版的差别)
+  - [0.4 它适合我吗](#04-它适合我吗)
+- [第一部分：桌面 Linux 系统由什么组成](#第一部分桌面-linux-系统由什么组成)
+  - [1.1 从开机到桌面的启动链](#11-从开机到桌面的启动链)
+  - [1.2 UEFI、BIOS、GPT、MBR 的区别](#12-uefibiosgptmbr-的区别)
+  - [1.3 一个桌面系统的核心组件](#13-一个桌面系统的核心组件)
+  - [1.4 DE、WM、Wayland、X11、GTK、Qt 的区别](#14-dewmwaylandx11gtkqt-的区别)
+  - [1.6 常见文件系统怎么选](#16-常见文件系统怎么选)
+  - [1.7 系统安装到底在做什么](#17-系统安装到底在做什么)
+- [第二部分：安装前的准备](#第二部分安装前的准备)
+  - [2.1 Windows 侧的准备](#21-windows-侧的准备)
+  - [2.2 网络环境](#22-网络环境)
+  - [2.3 下载安装镜像](#23-下载安装镜像)
+  - [2.4 刻录安装 U 盘](#24-刻录安装-u-盘)
+  - [2.5 BIOS / UEFI 设置](#25-bios--uefi-设置)
+- [第三部分：进入 Arch 安装环境](#第三部分进入-arch-安装环境)
+  - [3.1 确认 UEFI 模式](#31-确认-uefi-模式)
+  - [3.2 联网](#32-联网)
+  - [3.3 同步系统时钟](#33-同步系统时钟)
+  - [3.4 换成国内镜像源](#34-换成国内镜像源)
+- [第四部分：分区、格式化与挂载](#第四部分分区格式化与挂载)
+  - [4.1 识别磁盘](#41-识别磁盘)
+  - [4.2 分区方案](#42-分区方案)
+  - [4.3 用 cfdisk 分区](#43-用-cfdisk-分区)
+  - [4.4 格式化](#44-格式化)
+  - [4.5 创建 Btrfs 子卷](#45-创建-btrfs-子卷)
+  - [4.6 挂载（顺序重要，从根开始）](#46-挂载顺序重要从根开始)
+- [第五部分：安装基础系统](#第五部分安装基础系统)
+  - [5.1 pacstrap 拉包](#51-pacstrap-拉包)
+  - [5.2 生成 fstab](#52-生成-fstab)
+  - [5.3 进入新系统](#53-进入新系统)
+  - [5.4 主机名与 hosts](#54-主机名与-hosts)
+  - [5.5 时区与硬件时钟](#55-时区与硬件时钟)
+  - [5.6 Locale](#56-locale)
+  - [5.7 root 密码](#57-root-密码)
+  - [5.8 微码](#58-微码)
+- [第六部分：安装双系统引导（GRUB + os-prober）](#第六部分安装双系统引导grub--os-prober)
+  - [6.1 装包](#61-装包)
+  - [6.2 把 GRUB 装到 EFI 分区](#62-把-grub-装到-efi-分区)
+  - [6.3 修改 GRUB 默认配置](#63-修改-grub-默认配置)
+  - [6.4 生成最终配置](#64-生成最终配置)
+  - [6.5 退出、卸载、重启](#65-退出卸载重启)
+- [第七部分：第一次进入新系统](#第七部分第一次进入新系统)
+  - [7.1 启用网络](#71-启用网络)
+  - [7.2 配置 swap](#72-配置-swap)
+  - [7.3 看一眼系统信息](#73-看一眼系统信息)
+- [第八部分：安装桌面环境](#第八部分安装桌面环境)
+  - [8.1 前置准备（任意桌面都要做）](#81-前置准备任意桌面都要做)
+  - [8.2 默认方案：KDE Plasma](#82-默认方案kde-plasma)
+  - [8.3 GNOME](#83-gnome)
+  - [8.4 Cinnamon](#84-cinnamon)
+  - [8.5 Xfce](#85-xfce)
+  - [8.6 Hyprland](#86-hyprland)
+  - [8.7 Niri](#87-niri)
+  - [8.8 Sway / i3](#88-sway--i3)
+- [第九部分：Btrfs 快照与 grub-btrfs](#第九部分btrfs-快照与-grub-btrfs)
+  - [9.1 先删掉 fstab 里的 subvolid](#91-先删掉-fstab-里的-subvolid)
+  - [9.2 推荐方案：Snapper](#92-推荐方案snapper)
+  - [9.3 可选方案：Timeshift](#93-可选方案timeshift)
+  - [9.4 立刻拍第一张快照](#94-立刻拍第一张快照)
+  - [9.5 配 grub-btrfs（启动菜单里直接进快照）](#95-配-grub-btrfs启动菜单里直接进快照)
+  - [9.6 怎么用：回滚](#96-怎么用回滚)
+- [第十部分：显卡驱动](#第十部分显卡驱动)
+  - [10.1 Intel 核显](#101-intel-核显)
+  - [10.2 AMD 集显 / 独显](#102-amd-集显--独显)
+  - [10.3 NVIDIA 独显](#103-nvidia-独显)
+  - [10.4 双显卡笔记本（Intel / AMD 核显 + NVIDIA 独显）](#104-双显卡笔记本intel--amd-核显--nvidia-独显)
+  - [10.5 装完验证](#105-装完验证)
+- [第十一部分：功耗管理](#第十一部分功耗管理)
+  - [11.1 TLP（推荐，开箱即用）](#111-tlp推荐开箱即用)
+  - [11.2 auto-cpufreq（备选）](#112-auto-cpufreq备选)
+  - [11.3 thermald（Intel 推荐叠加）](#113-thermaldintel-推荐叠加)
+  - [11.4 其他实用小工具](#114-其他实用小工具)
+  - [11.5 关于休眠](#115-关于休眠)
+- [第十二部分：日常软件选择](#第十二部分日常软件选择)
+  - [12.1 浏览器](#121-浏览器)
+  - [12.2 即时通讯](#122-即时通讯)
+  - [12.3 办公](#123-办公)
+  - [12.4 媒体播放](#124-媒体播放)
+  - [12.5 图像 / 创意](#125-图像--创意)
+  - [12.6 开发](#126-开发)
+  - [12.7 游戏](#127-游戏)
+  - [12.8 系统工具](#128-系统工具)
+  - [12.9 更多字体](#129-更多字体)
+  - [12.10 输入法补充：Rime 方案](#1210-输入法补充rime-方案)
+- [第十三部分：日常系统管理维护](#第十三部分日常系统管理维护)
+  - [13.1 更新系统](#131-更新系统)
+  - [13.2 查询和管理软件包](#132-查询和管理软件包)
+  - [13.3 清理无用包](#133-清理无用包)
+  - [13.4 清理软件包缓存](#134-清理软件包缓存)
+  - [13.5 清理磁盘空间](#135-清理磁盘空间)
+  - [13.6 软件降级](#136-软件降级)
+  - [13.7 快照维护](#137-快照维护)
+  - [13.8 备份](#138-备份)
+  - [13.9 服务和日志排错](#139-服务和日志排错)
+  - [13.10 桌面崩了：切到 TTY](#1310-桌面崩了切到-tty)
+  - [13.11 系统进不去：用安装环境急救](#1311-系统进不去用安装环境急救)
+- [第十四部分：双系统常见坑位](#第十四部分双系统常见坑位)
+- [第十五部分：参考资料](#第十五部分参考资料)
+
+---
+
 ## 第零部分：认识 Arch Linux
 
 ### 0.1 它从哪里来
 
-Arch Linux 于 2002 年 3 月 11 日由 Judd Vinet 发布 0.1 版，灵感来自 Slackware、BSD、PLD Linux 和 CRUX。`pacman` 也是当时为 Arch 写的包管理器。
+2002 年 3 月 11 日，Judd Vinet 发布了 Arch Linux 0.1，灵感来自 Slackware、BSD、PLD Linux 和 CRUX。配套的包管理器 `pacman` 也是当时为 Arch 量身写的。
 
-Arch 长期由社区维护，没有 Canonical、Red Hat 这类商业公司主导。
+Arch 一直由社区维护，背后没有 Canonical、Red Hat 这种商业公司撑腰。
 
 ### 0.2 Arch 的几个核心特征
 
-1. **简洁（Simplicity）**：Arch 给你一个最小系统，桌面、驱动、服务都由你自己选。代价是配置步骤更多。
-2. **滚动更新（Rolling Release）**：没有版本号概念，永远是最新状态。`pacman -Syu` 一条命令把内核、应用、库一起换成最新版。
-3. **实用至上（Pragmatism）**：技术决策基于事实和讨论，不掺入意识形态。仓库里既有开源软件，也有闭源软件（多数在 AUR）。
-4. **以用户为中心，而非「用户友好」**：Arch 默认你愿意读文档、自己排错。
-5. **AUR（Arch User Repository）**：用户贡献的 `PKGBUILD` 仓库，几乎覆盖了 Linux 上所有能见到的软件。借助 `makepkg` + `pacman` 就能装。
-6. **激进的内核更新**：升级 `linux` 包会立即删掉旧内核。所以**升级内核后建议重启**，否则当前运行的旧内核某些没加载的模块会永久丢失（插上声卡突然不工作之类的诡异故障多半源于此）。
-7. **单一包管理体系**：只有 `pacman` 一套，安装与构建门槛都低，这也是 AUR 能繁荣的根因。代价是 `pacman` 不支持虚包。
+1. **简洁（Simplicity）**：Arch 只装一个最小系统，桌面、驱动、服务都由你自己选；代价是手动配置多。
+2. **滚动更新（Rolling Release）**：没有版本号概念，永远跟随最新。`pacman -Syu` 一条命令就能把内核、应用、库一起更新到最新版。
+3. **实用至上（Pragmatism）**：技术决策看事实和讨论，不掺意识形态。仓库里开源闭源软件都收（闭源多数在 AUR）。
+4. **面向用户，而非「用户友好」**：Arch 默认你愿意读文档、自己排错。
+5. **AUR（Arch User Repository）**：社区维护的 `PKGBUILD` 仓库，几乎涵盖了 Linux 上能见到的所有软件。配合 `makepkg` 和 `pacman` 就能装。
+6. **激进的内核更新**：升级 `linux` 包时旧内核文件会被直接覆盖。所以**升级内核后最好重启**：当前运行的是旧内核，但磁盘上的内核模块已经换成新版的，运行中按需加载模块会因版本对不上而失败（插上声卡突然不工作之类的怪问题多半源于此）。重启后一切恢复正常。
+7. **单一包管理体系**：只有 `pacman` 一套，安装与构建门槛都低，这也是 AUR 能繁荣的根本原因。代价是 `pacman` 不支持虚包。
 
 ### 0.3 和其他主流发行版的差别
 
@@ -33,23 +140,23 @@ Arch 长期由社区维护，没有 Canonical、Red Hat 这类商业公司主导
 
 ### 0.4 它适合我吗
 
-在动手之前请诚实地回答自己三个问题：
+动手之前，先诚实地问自己三个问题：
 
-1. **是否具备一定 Linux 基础？** 没有的话，建议先用一段时间 Ubuntu / Fedora，把基本概念（用户、权限、包管理、文件系统、systemd）跑顺再来 Arch。
-2. **是否愿意为系统折腾投入时间？** Arch 装出来只是一个无图形界面的最小系统，桌面、驱动、输入法、字体、声卡都要自己来。
-3. **遇到难解的问题能不能冷静处理？** 滚挂了别第一反应重装，多数情况下能用安装盘 `arch-chroot` 进原系统修。
+1. **是否有一定的 Linux 基础？** 没有的话，建议先用一段时间 Ubuntu / Fedora，把基本概念（用户、权限、包管理、文件系统、systemd）跑顺了再来 Arch。
+2. **愿不愿意花时间折腾系统？** Arch 装出来只是一个无图形界面的最小系统，桌面、驱动、输入法、字体、声卡都要自己来。
+3. **遇到难解的问题能不能冷静处理？** 滚挂了别第一反应就重装，多数情况下用安装盘 `arch-chroot` 进原系统就能修。
 
-三条全是 yes，那就继续往下读。
+三条都是 yes，就继续往下读。
 
 ---
 
 ## 第一部分：桌面 Linux 系统由什么组成
 
-Arch 安装麻烦，不是因为它神秘，而是因为它默认只给最小系统。桌面、驱动、输入法、快照等组件都要自己选。
+Arch 装起来麻烦，不是因为它神秘，而是因为它默认只给一个最小系统。桌面、驱动、输入法、快照这些组件都得自己挑。
 
 ### 1.1 从开机到桌面的启动链
 
-一台电脑从按下电源键到进入桌面，大致经过这些层：
+电脑从按下电源键到进入桌面，大致要经过这么几层：
 
 | 层级                        | 负责什么                                                         | 本指南默认                         |
 | --------------------------- | ---------------------------------------------------------------- | ---------------------------------- |
@@ -61,29 +168,29 @@ Arch 安装麻烦，不是因为它神秘，而是因为它默认只给最小系
 | init 系统                   | 用户空间的第一个进程，拉起网络、登录、桌面等服务                 | `systemd`                          |
 | 登录与桌面                  | 进入图形界面，启动桌面环境或窗口管理器                           | SDDM + KDE Plasma                  |
 
-排错也按这条链看：看不到 Linux 启动项，多半是 UEFI / ESP / 引导器问题；能进 GRUB 但进不了系统，多半是内核、initramfs 或根分区挂载问题；能到 TTY 但没桌面，多半是显示管理器、显卡驱动或桌面环境问题。
+排错也按这条链子从上到下看：看不到 Linux 启动项，多半是 UEFI / ESP / 引导器的问题；能进 GRUB 但进不了系统，多半卡在内核、initramfs 或根分区挂载；能到 TTY 但起不来桌面，多半是显示管理器、显卡驱动或桌面环境出了岔子。
 
 ### 1.2 UEFI、BIOS、GPT、MBR 的区别
 
-这几个词分别描述“机器怎么启动”和“硬盘怎么分区”。
+这几个词分别讲的是「机器怎么启动」和「硬盘怎么分区」。
 
-- **BIOS**：老式固件。开机后读取磁盘开头的启动代码，配合 MBR 分区表使用。现在的新机器基本不推荐走这条路。
-- **UEFI**：现代固件。它会读取 EFI 分区里的 `.efi` 启动程序，比如 Windows Boot Manager 或 GRUB。本指南要求使用 UEFI。
-- **MBR**：老式分区表，最多 4 个主分区，对大硬盘支持差，常和 BIOS 搭配。
-- **GPT**：现代分区表，支持更多分区和大容量硬盘，常和 UEFI 搭配。本指南默认 `UEFI + GPT`。
-- **ESP（EFI System Partition）**：UEFI 启动必须用到的 FAT32 分区，里面放 `EFI/Microsoft/...`、`EFI/ARCH/...` 这类启动文件。
+- **BIOS**：老式固件。开机后读取磁盘开头的启动代码，配合 MBR 分区表使用。新机器基本不再走这条路。
+- **UEFI**：现代固件。它会去 EFI 分区里读 `.efi` 启动程序，比如 Windows Boot Manager 或 GRUB。本指南要求使用 UEFI。
+- **MBR**：老式分区表，最多 4 个主分区，对大硬盘支持差，通常和 BIOS 搭配。
+- **GPT**：现代分区表，支持更多分区和更大容量，通常和 UEFI 搭配。本指南默认 `UEFI + GPT`。
+- **ESP（EFI System Partition）**：UEFI 启动必须的 FAT32 分区，里面放着 `EFI/Microsoft/...`、`EFI/ARCH/...` 这类启动文件。
 
-简单判断：
+简单判断办法：
 
 ```bash
 ls /sys/firmware/efi/efivars
 ```
 
-有输出就是 UEFI 模式。后面用 `cfdisk` 新建整盘分区表时选 `gpt`；双系统复用 Windows 时不要重建整盘分区表。
+有输出就是 UEFI 模式。后面用 `cfdisk` 新建整盘分区表时选 `gpt`；双系统复用 Windows 时则**不要**重建整盘分区表。
 
 ### 1.3 一个桌面系统的核心组件
 
-桌面 Linux 不是单个软件，而是一组组件拼起来的系统：
+桌面 Linux 不是单独一个软件，而是一组组件拼起来的系统：
 
 | 组件                | 作用                                                   | 常见选择                                     |
 | ------------------- | ------------------------------------------------------ | -------------------------------------------- |
@@ -107,20 +214,20 @@ ls /sys/firmware/efi/efivars
 
 ### 1.4 DE、WM、Wayland、X11、GTK、Qt 的区别
 
-- **桌面环境（DE）**：像 KDE Plasma / GNOME，装完就有设置中心、任务栏、文件管理器、通知、电源菜单、截图工具等。
-- **窗口管理器（WM）**：像 i3 / Sway / Hyprland，只负责窗口怎么摆。状态栏、启动器、锁屏、壁纸、通知都要自己选。
-- **X11**：老图形协议，兼容性强，很多传统工具围绕它构建。现已逐渐被放弃，不再推荐。
-- **Wayland**：新图形协议，安全模型更现代，高刷、缩放、触控板手势体验通常更好，但少数老工具可能需要适配。
+- **桌面环境（DE）**：比如 KDE Plasma / GNOME，装完就自带设置中心、任务栏、文件管理器、通知、电源菜单、截图工具等等。
+- **窗口管理器（WM）**：比如 i3 / Sway / Hyprland，只负责把窗口摆好。状态栏、启动器、锁屏、壁纸、通知都得自己选。
+- **X11**：老牌图形协议，兼容性强，很多老工具都围绕它构建。如今已逐渐退场，不再推荐。
+- **Wayland**：新的图形协议，安全模型更现代，高刷、缩放、触控板手势体验通常更好，但极少数老工具可能还要适配。
 - **Qt**：一套图形界面工具包，KDE Plasma、Dolphin、Konsole、Kate 等主要用 Qt。Qt 应用在 KDE 下通常外观最统一。
-- **GTK**：另一套图形界面工具包，GNOME、Cinnamon、Xfce 以及很多 GNOME 应用主要用 GTK。GTK 应用在 GNOME 下通常外观最统一。
+- **GTK**：另一套图形界面工具包，GNOME、Cinnamon、Xfce 以及大量 GNOME 应用主要用 GTK。GTK 应用在 GNOME 下通常外观最统一。
 
-KDE / GNOME 是桌面环境，Wayland / X11 是图形协议，Qt / GTK 是应用界面库。Qt 和 GTK 应用可以混用，但主题、文件选择器、暗色模式、输入法细节可能不完全一致。新机器优先试 Wayland；遇到录屏、共享屏幕、输入法、NVIDIA 问题时再切 X11 排查。
+一句话区分：KDE / GNOME 是桌面环境，Wayland / X11 是图形协议，Qt / GTK 是应用界面库。Qt 和 GTK 应用可以混着用，但主题、文件选择器、暗色模式、输入法这些细节有时会对不齐。新机器优先试 Wayland；遇到录屏、共享屏幕、输入法、NVIDIA 相关问题时再切回 X11 排查。
 
 ### 1.6 常见文件系统怎么选
 
-分区表决定磁盘切成几块；文件系统决定每块分区里怎么存文件。`/dev/nvme0n1` 是整盘，`/dev/nvme0n1p1` 是分区，Btrfs / ext4 / FAT32 才是文件系统。
+分区表决定磁盘切成几块；文件系统决定每块分区里的数据怎么存。`/dev/nvme0n1` 是整盘，`/dev/nvme0n1p1` 是分区，Btrfs / ext4 / FAT32 这些才是文件系统。
 
-本指南只推荐把 Linux 根分区做成 Btrfs，但你会在双系统和日常使用里遇到这些文件系统：
+本指南只推荐把 Linux 根分区做成 Btrfs，但你在双系统和日常使用里会遇到这些文件系统：
 
 | 文件系统  | 适合放哪里                                            | 优点                                                     | 注意点                                                                     |
 | --------- | ----------------------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------- |
@@ -133,7 +240,7 @@ KDE / GNOME 是桌面环境，Wayland / X11 是图形协议，Qt / GTK 是应用
 | **NTFS**  | Windows 系统分区、Windows 数据盘                      | Windows 原生文件系统                                     | Linux 可读写，但双系统下要关闭 Windows 快速启动；不适合拿来装 Linux 根分区 |
 | **ZFS**   | NAS、服务器、大容量存储池                             | 数据完整性、快照、压缩、存储池能力强                     | Arch 默认内核不内置 ZFS，维护成本高；不适合这份新手安装路线                |
 
-本指南选 Btrfs 不是为了“更快”，而是为了**更容易回滚**。Arch 滚动更新偶尔会翻车，Btrfs + Snapper / Timeshift 能在升级前拍快照，出问题后回退。
+本指南选 Btrfs 不是为了「跑得更快」，而是为了**回滚更方便**。Arch 滚动更新偶尔会翻车，Btrfs + Snapper / Timeshift 能在升级前先拍快照，出问题就能退回去。
 
 如果你只想要最简单、最传统的 Linux 安装，也可以把根分区做成 ext4：
 
@@ -141,21 +248,21 @@ KDE / GNOME 是桌面环境，Wayland / X11 是图形协议，Qt / GTK 是应用
 mkfs.ext4 -L arch /dev/nvmeXnYpB
 ```
 
-但后面的 Btrfs 子卷、透明压缩、`grub-btrfs`、Btrfs 快照章节就不适用；系统级回滚也没那么方便。
+但后面 Btrfs 子卷、透明压缩、`grub-btrfs`、Btrfs 快照这几节就不适用了；系统级回滚也没那么方便。
 
-几个实用结论：
+几条实用结论：
 
-- **Arch 主系统分区**：新手按本指南用 Btrfs；想极简稳定可选 ext4。
-- **EFI 分区**：必须是 FAT32，不要格式化 Windows 已有 ESP。
-- **Windows 分区**：保持 NTFS，不要在 Linux 安装过程中动它。
-- **移动硬盘 / U 盘跨平台传文件**：优先 exFAT。
+- **Arch 主系统分区**：新手按本指南用 Btrfs；想极简稳定就选 ext4。
+- **EFI 分区**：必须是 FAT32，不要去格式化 Windows 已有的 ESP。
+- **Windows 分区**：保持 NTFS，Linux 安装过程中别动它。
+- **移动硬盘 / U 盘跨平台传文件**：优先选 exFAT。
 - **想用快照回滚系统**：优先 Btrfs；ext4 没有原生快照。
 
 ### 1.7 系统安装到底在做什么
 
-Arch 安装不是“点安装器”，而是手工搭出一个系统：先用 U 盘临时系统启动，再把 Arch 装到硬盘，最后给 UEFI 一个启动入口。
+Arch 装机不是「点点安装器」就完事，而是手工把一个系统搭出来：先用 U 盘启进临时系统，再把 Arch 装到硬盘，最后给 UEFI 留一个启动入口。
 
-整个流程分成这些阶段：
+整个流程分成下面几个阶段：
 
 | 阶段                       | 你在做什么                                                | 结果                                                     |
 | -------------------------- | --------------------------------------------------------- | -------------------------------------------------------- |
@@ -177,53 +284,53 @@ Arch 安装不是“点安装器”，而是手工搭出一个系统：先用 U 
 
 ### 2.1 Windows 侧的准备
 
-在 Windows 中先做这些事：
+先在 Windows 里把这几件事做完：
 
-1. **备份重要数据**：分区操作一旦出错很难挽回。
-2. **建议关闭 Windows 设备加密 / BitLocker**。双系统会改变启动链，BitLocker 可能反复要求恢复密钥；新手安装前先关掉最省事。至少也要先备份恢复密钥，一般可在 [aka.ms/myrecoverykey](https://aka.ms/myrecoverykey) 用相同微软账号查到。
-3. **关闭快速启动**：控制面板 → 电源选项 → 选择电源按钮的功能 → 更改当前不可用的设置 → 取消「启用快速启动」。否则 Windows 会以「混合休眠」状态关机，Linux 挂载 NTFS 分区可能只读甚至损坏数据。
-4. **让 Windows 使用 UTC 硬件时钟**（推荐，避免双系统时间错乱）：
+1. **备份重要数据**：分区操作一旦出错，很难再挽回。
+2. **建议关闭 Windows 设备加密 / BitLocker**：双系统会改变启动链，BitLocker 可能反复弹出恢复密钥；新手安装前先关掉最省事。至少也要先备份恢复密钥，一般可在 [aka.ms/myrecoverykey](https://aka.ms/myrecoverykey) 用相同微软账号查到。
+3. **关闭快速启动**：控制面板 → 电源选项 → 选择电源按钮的功能 → 更改当前不可用的设置 → 取消勾选「启用快速启动」。否则 Windows 会以「混合休眠」的状态关机，Linux 挂载 NTFS 分区时可能只读甚至损坏数据。
+4. **让 Windows 走 UTC 硬件时钟**（推荐，避免双系统时间错乱）：
 
 ```ps1
 reg add "HKEY_LOCAL_MACHINE\System\CurrentControlSet\Control\TimeZoneInformation" /v RealTimeIsUniversal /d 1 /t REG_DWORD /f
 ```
 
-5. **在 Windows 磁盘管理中压缩出空闲空间**给 Arch：
+5. **在 Windows 磁盘管理里压缩出空闲空间**给 Arch：
    - 右键开始 → 磁盘管理 → 右键 Windows 主分区 → 压缩卷
    - 至少 `128 GB`（131072 MB）。游戏、虚拟机、开发环境多准备点
    - **不要在压缩出的空间里新建分区**，保持「未分配」状态
 
-6. **检查 EFI 分区容量**：用 DiskGenius 之类工具看看那个 100 MiB 左右的 ESP 是否 ≥ 256 MiB。太小时有三种处理：继续按本指南默认把 ESP 挂 `/boot/efi`、让内核留在 Btrfs 根分区的 `/boot`；额外新建独立 `/boot` 分区；或在 Arch 那块盘新建一个 ESP。不要为了“腾空间”随手删除 Windows ESP 里的 Microsoft 目录。
+6. **检查 EFI 分区容量**：用 DiskGenius 之类工具看看那个 100 MiB 左右的 ESP 是否 ≥ 256 MiB。太小时有三种处理思路：照本指南默认把 ESP 挂 `/boot/efi`、让内核留在 Btrfs 根分区的 `/boot`；额外新建一个独立 `/boot` 分区；或者在 Arch 那块盘新建一个 ESP。不要为了「腾空间」随手删掉 Windows ESP 里的 Microsoft 目录。
 
-如果你是**只装 Arch**，这一节的 Windows 操作可以跳过；但仍然要在后面的分区步骤里新建 ESP。如果你是**多硬盘双系统**，可以只在 Windows 里确认哪块盘是 Windows 盘、哪块盘准备给 Arch，避免装错盘。
+只装 Arch 的话，这一节的 Windows 操作可以跳过，但后面的分区步骤里仍然要新建 ESP。如果是**多硬盘双系统**，可以在 Windows 里先确认哪块盘是 Windows 盘、哪块盘准备给 Arch，避免装错盘。
 
 ### 2.2 网络环境
 
-- 安装过程**必须联网**。能用网线 DHCP 直接上是最省事的方案。
-- 如果只能用 Wi-Fi，先在路由器把 SSID 改成**纯 ASCII**（英文+数字+短横）。安装环境 TTY 不支持中文/emoji 输入，看到一堆方块就抓瞎了。
+- 安装过程**必须联网**。能用网线 DHCP 直接上网是最省事的方案。
+- 只能用 Wi-Fi 的话，先在路由器里把 SSID 改成**纯 ASCII**（英文+数字+短横线）。安装环境的 TTY 不支持中文/emoji 输入，看到一堆方块就抓瞎了。
 
 ### 2.3 下载安装镜像
 
-在官网下载最新的 `archlinux-YYYY.MM.DD-x86_64.iso`：<https://archlinux.org/download/>
+去官网下载最新的 `archlinux-YYYY.MM.DD-x86_64.iso`：<https://archlinux.org/download/>
 
-也可以去任一国内镜像站：
+也可以从国内任一镜像站下载：
 
 - 中科大：<https://mirrors.ustc.edu.cn/archlinux/iso/>
 - 清华：<https://mirrors.tuna.tsinghua.edu.cn/archlinux/iso/>
 
-Arch 是滚动发行版，**只用最新镜像**，没有「旧镜像装旧版」一说。每月 1 号会出新版。
+Arch 是滚动发行版，**永远用最新镜像**，没有「旧镜像装旧版」这种说法。每月 1 号会出新版。
 
-建议验证下载的镜像文件的签名。
+担心镜像被劫持的话，可以顺手验签：从下载页同一目录拿 `archlinux-*.iso.sig`，用 `pacman-key -v archlinux-*.iso.sig` 验证（已装 Arch 的机器上可用；Windows / macOS 上没有 Arch 钥匙环，需要用 `gpg` 手动导入 [archlinux.org/master-keys](https://archlinux.org/master-keys/) 里的签名者公钥）。镜像站本身做了校验和分发，对绝大多数人来说不是必须步骤。
 
 ### 2.4 刻录安装 U 盘
 
-准备一个 ≥ 2 GB 的 U 盘（**所有数据会被清空**）。
+准备一块 ≥ 2 GB 的 U 盘（**里面的数据会被全部清空**）。
 
-Windows 下推荐：
+Windows 下常用：
 
-- **Ventoy**：复制 ISO 进 U 盘即可，可同时塞多个 ISO，还能继续当普通盘用；但部分 Secure Boot / 主板组合下兼容性一般
-- **Rufus**：选 ISO 后写入，最稳
-- **balenaEtcher**：操作最傻瓜；缺点是写完后 U 盘想重新当普通盘用要先重建分区表
+- **Ventoy**：复制 ISO 进 U 盘就行，可以同时塞多个 ISO，还能继续当普通盘用；不过部分 Secure Boot / 主板组合下兼容性一般。
+- **Rufus**：选好 ISO 写入，最稳。
+- **balenaEtcher**：操作最傻瓜；缺点是写完后想把 U 盘再当普通盘用，要先重建分区表。
 
 如果用 Ventoy 卡在启动菜单、找不到介质，换 Rufus 或 Etcher。
 
@@ -236,20 +343,20 @@ sudo dd if=archlinux-*.iso of=/dev/sdX bs=4M status=progress oflag=sync
 
 ### 2.5 BIOS / UEFI 设置
 
-插上 U 盘，开机时狂按 `F2` / `F8` / `F10` / `F12` / `Del`（不同主板按键不同）进入 BIOS。Windows 里也可以按住 `Shift` 点重启 → 疑难解答 → 高级选项 → UEFI 固件设置。
+插上 U 盘，开机时连按 `F2` / `F8` / `F10` / `F12` / `Del`（具体哪个键看主板）进 BIOS。也可以在 Windows 里按住 `Shift` 点重启 → 疑难解答 → 高级选项 → UEFI 固件设置。
 
-在 BIOS 里要做的事：
+在 BIOS 里要做三件事：
 
-1. **关闭 Secure Boot**：Arch 安装镜像默认不带签名。在 `Security` 选项卡里把它 Disable。
-2. **启动模式设为 UEFI only**：在 `Boot` 选项卡，找到 `Boot Mode`，确保不是 Legacy/CSM。
-3. **把 U 盘调到启动项第一位**（或用一次性启动菜单选 U 盘）。
+1. **关闭 Secure Boot**：Arch 安装镜像默认不带签名，在 `Security` 选项卡里把它 Disable。
+2. **启动模式设为 UEFI only**：在 `Boot` 选项卡找到 `Boot Mode`，确保不是 Legacy/CSM。
+3. **把 U 盘调到启动项第一位**（或者用一次性启动菜单选 U 盘）。
 4. `F10` 保存退出。
 
 ---
 
 ## 第三部分：进入 Arch 安装环境
 
-正常启动后，回车进入第一项即可登录 root 的 zsh shell。
+正常启动后，回车选第一项就能进入 root 的 zsh shell。
 
 ### 3.1 确认 UEFI 模式
 
@@ -257,13 +364,13 @@ sudo dd if=archlinux-*.iso of=/dev/sdX bs=4M status=progress oflag=sync
 ls /sys/firmware/efi/efivars
 ```
 
-输出一堆 EFI 变量文件 → UEFI 模式 OK。如果目录不存在，**不要继续**，先回 BIOS 把启动模式改对。
+能看到一堆 EFI 变量文件就说明 UEFI 模式正常。如果目录不存在，**不要继续往下走**，先回 BIOS 把启动模式改对。
 
 ### 3.2 联网
 
-**有线**：插上线一般就自动 DHCP 联通。
+**有线**：插上网线一般就自动 DHCP 通了。
 
-**无线**：用 `iwctl` 交互式连接：
+**无线**：用 `iwctl` 进交互界面连接：
 
 ```bash
 iwctl
@@ -282,7 +389,7 @@ rfkill unblock wifi
 ip link set wlan0 up
 ```
 
-测试连通性：
+测试一下连通性：
 
 ```bash
 ping -c 3 archlinux.org
@@ -295,7 +402,7 @@ timedatectl set-ntp true
 timedatectl status
 ```
 
-### 3.4 更换为国内镜像源
+### 3.4 换成国内镜像源
 
 ```bash
 vim /etc/pacman.d/mirrorlist
@@ -332,7 +439,7 @@ fdisk -l
 
 记下目标磁盘路径（SATA 是 `/dev/sdX`，NVMe 是 `/dev/nvmeXnY`）。
 
-只装 Arch 时，重点是确认目标盘没有要保留的数据；多硬盘双系统时，重点是分清 Windows 盘和 Arch 盘。容量、型号、厂商信息都要一起看，不要只凭 `/dev/sda` / `/dev/nvme0n1` 这种名字判断。
+只装 Arch 时，关键是确认目标盘没有要保留的数据；多硬盘双系统时，关键是分清 Windows 盘和 Arch 盘。容量、型号、厂商信息都要一起看，不要只凭 `/dev/sda` / `/dev/nvme0n1` 这种名字下判断。
 
 ### 4.2 分区方案
 
@@ -346,31 +453,31 @@ fdisk -l
 
 #### 4.2.1 默认：单硬盘双系统
 
-Windows 已经有 ESP，所以默认复用它，不重新格式化：
+Windows 已经有 ESP，默认复用就行，不重新格式化：
 
 | 用途                        | 分区                      | 文件系统                | 大小     |
 | --------------------------- | ------------------------- | ----------------------- | -------- |
 | `/boot/efi`（EFI System）   | **复用 Windows 已有 ESP** | FAT32（不要重新格式化） | 已存在   |
 | `/` + `/home`（含 `/boot`） | 新建                      | Btrfs（用子卷分）       | 剩余空间 |
 
-> ⚠️ 这里**把 Windows 的 ESP 挂到 `/boot/efi`**，而不是 `/boot`。原因是 Windows 自带的 ESP 通常不到 300 MiB，如果挂在 `/boot` 上，内核、initramfs、微码全要塞进去，很快就会爆。
+> ⚠️ 这里**把 Windows 的 ESP 挂到 `/boot/efi`**，而不是 `/boot`。原因是 Windows 自带的 ESP 通常不到 300 MiB，挂到 `/boot` 上后，内核、initramfs、微码全要塞进去，很快就会被撑爆。
 >
-> Swap 不再默认单独分区。日常桌面优先用 `zram`，不吃磁盘、响应更快；确实需要磁盘交换空间时或需要休眠再加 `swapfile`。不再推荐设 `swap` 分区。
+> Swap 不再默认单独分区。日常桌面优先用 `zram`，不吃磁盘、响应也更快；确实需要磁盘交换空间或要休眠时再加 `swapfile`。不再推荐单独分一个 `swap` 分区。
 
 #### 4.2.2 多硬盘双系统
 
-多硬盘时有两种做法：
+多硬盘场景下有两种做法：
 
 | 做法             | 分区方式                                                                      | 优点                                              | 注意点                                                                             |
 | ---------------- | ----------------------------------------------------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | 复用 Windows ESP | Windows 盘 ESP 挂 `/boot/efi`；Arch 盘只建 Btrfs 根分区                       | 一个统一启动入口，GRUB 更容易识别 Windows         | 会向 Windows 盘的 ESP 写入 `EFI/ARCH`                                              |
 | Arch 盘自建 ESP  | Arch 盘新建 512 MiB-1 GiB FAT32 ESP，挂 `/boot/efi`；Arch 盘再建 Btrfs 根分区 | 两块盘更独立，拔掉 Arch 盘通常不影响 Windows 启动 | BIOS/UEFI 里要选 Arch 盘启动；GRUB 识别 Windows 要进系统后再跑一次 `grub-mkconfig` |
 
-如果你目标是“尽量不动 Windows 那块盘”，就在 Arch 那块盘新建 ESP。这样 Windows 盘保持原样，Arch 的 EFI 文件写在 Arch 盘自己的 ESP 里。
+如果想「尽量不动 Windows 那块盘」，就在 Arch 那块盘新建 ESP。这样 Windows 盘保持原样，Arch 的 EFI 文件写到 Arch 盘自己的 ESP 里。
 
 #### 4.2.3 只装 Arch
 
-只装 Arch、准备清空整盘时，不存在 Windows ESP 可复用，需要新建 ESP：
+只装 Arch、准备整盘清空时，没有 Windows ESP 可复用，需要新建一个 ESP：
 
 | 用途                        | 分区 | 文件系统          | 大小          |
 | --------------------------- | ---- | ----------------- | ------------- |
@@ -383,7 +490,7 @@ Windows 已经有 ESP，所以默认复用它，不重新格式化：
 mkfs.fat -F32 /dev/nvmeXnYpA
 ```
 
-> ⚠️ 只有新建 ESP 时才格式化。双系统复用 Windows ESP 时不要格式化。
+> ⚠️ 只有新建 ESP 时才格式化。双系统复用 Windows ESP 时**绝对不要**格式化。
 
 ### 4.3 用 cfdisk 分区
 
@@ -394,16 +501,16 @@ cfdisk /dev/nvmeXnY      # 或 /dev/sdX
 操作要点：
 
 - 只在 `Free space` 上 `[ New ]`
-- 默认单盘双系统：新建一个分区，剩余全部空间，类型保留默认 `Linux filesystem`
-- 只装 Arch 或 Arch 盘自建 ESP：先新建 512 MiB-1 GiB ESP，`[ Type ]` 改为 `EFI System`，再新建 Btrfs 根分区
+- 默认单盘双系统：新建一个分区，剩余空间全分给它，类型保留默认 `Linux filesystem`
+- 只装 Arch 或 Arch 盘自建 ESP：先新建 512 MiB-1 GiB ESP，`[ Type ]` 改成 `EFI System`，再新建 Btrfs 根分区
 - 可选独立 `/boot`：在 ESP 和 Btrfs 根分区之间额外新建 1-2 GiB 分区，类型保留 `Linux filesystem`
 - `[ Write ]` → 输入 `yes` 写入分区表 → `[ Quit ]` 退出
 
 > ⚠️ 写盘前再核对一次！Windows 分区一个都不要动。
 >
-> 可选：如果你确定要独立 swap 分区，再额外新建一个 `Linux swap` 分区。普通使用不建议这么做，灵活性不如 zram / swapfile。
+> 可选：如果你确定要独立 swap 分区，再额外新建一个 `Linux swap` 分区。普通使用不建议这么干，灵活性不如 zram / swapfile。
 
-复查：
+复查一下：
 
 ```bash
 lsblk -f
@@ -413,7 +520,7 @@ lsblk -f
 
 **EFI 分区**：
 
-- 复用 Windows ESP：**不要格式化**。
+- 复用 Windows ESP：**绝对不要格式化**。
 - 只装 Arch / Arch 盘自建 ESP：新建的 ESP 要格式化为 FAT32。
 
 ```bash
@@ -432,15 +539,15 @@ mkfs.ext4 -L boot /dev/nvmeXnYpB
 mkfs.btrfs -L arch /dev/nvmeXnYpB # -L arch 是分区标签名，可以换
 ```
 
-如果你创建了独立 `/boot` 分区，Btrfs 根分区的编号可能顺延成 `/dev/nvmeXnYpC`，命令相应改成：
+如果创建了独立 `/boot` 分区，Btrfs 根分区的编号可能顺延成 `/dev/nvmeXnYpC`，命令也要相应改成：
 
 ```bash
 mkfs.btrfs -L arch /dev/nvmeXnYpC
 ```
 
-> 如果你坚持用 ext4 做根分区：`mkfs.ext4 -L arch /dev/nvmeXnYpB`。后续没有子卷概念，也没有原生快照。
+> 如果你坚持用 ext4 做根分区：`mkfs.ext4 -L arch /dev/nvmeXnYpB`。后面就没有子卷概念，也没有原生快照了。
 >
-> 可选独立 swap 分区才需要执行 `mkswap /dev/nvmeXnYpZ`。这里的 `Z` 按你的真实分区编号替换；如果你还建了独立 `/boot`，不要把 `/boot`、根分区和 swap 分区编号搞混。
+> 单独 swap 分区才需要执行 `mkswap /dev/nvmeXnYpZ`。这里的 `Z` 按你的真实分区编号替换；如果还建了独立 `/boot`，注意不要把 `/boot`、根分区和 swap 分区编号搞混。
 
 ### 4.5 创建 Btrfs 子卷
 
@@ -448,15 +555,15 @@ mkfs.btrfs -L arch /dev/nvmeXnYpC
 mount -t btrfs -o compress=zstd /dev/nvmeXnYpB /mnt
 btrfs subvolume create /mnt/@
 btrfs subvolume create /mnt/@home
-# 如果要使用 swapfile 且要启用快照，则要额外建一个子卷放 swapfile。
+# 要用 swapfile 且想要快照，则额外再建一个子卷放 swapfile。
 # btrfs subvolume create /mnt/@swap
 btrfs subvolume list -p /mnt
 umount /mnt
 ```
 
-如果你创建了独立 `/boot` 分区，Btrfs 根分区可能是 `/dev/nvmeXnYpC`，这里也要把 `/dev/nvmeXnYpB` 改成真实的 Btrfs 根分区。
+如果创建了独立 `/boot` 分区，Btrfs 根分区可能是 `/dev/nvmeXnYpC`，这里同样把 `/dev/nvmeXnYpB` 改成真实的 Btrfs 根分区。
 
-> 如果要使用 timeshift，则保持 `@` 和 `@home` 这个命名。选 snapper 可以更灵活。如果要使用 swapfile，`@swap` 用来单独挂载 swapfile，避免活跃 swapfile 卡住根子卷快照。
+> 如果用 timeshift，保持 `@` 和 `@home` 的命名。选 snapper 则可以更灵活。如果用 swapfile，`@swap` 用来单独挂载 swapfile，避免活跃 swapfile 卡住根子卷快照。
 
 ### 4.6 挂载（顺序重要，从根开始）
 
@@ -468,7 +575,7 @@ mount -t btrfs -o subvol=/@,compress=zstd /dev/nvmeXnYpB /mnt
 mkdir /mnt/home
 mount -t btrfs -o subvol=/@home,compress=zstd /dev/nvmeXnYpB /mnt/home
 
-# 挂 swapfile 专用子卷, 如果使用 swapfile
+# 挂 swapfile 专用子卷，如果用 swapfile
 # mkdir /mnt/swap
 # mount -t btrfs -o subvol=/@swap,nodatacow /dev/nvmeXnYpB /mnt/swap
 
@@ -477,9 +584,9 @@ mkdir -p /mnt/boot/efi
 mount /dev/nvmeXnYpA /mnt/boot/efi
 ```
 
-如果你的分区编号不同，按 `lsblk -f` 看到的真实结果替换。
+分区编号不同的话，按 `lsblk -f` 实际看到的替换。
 
-如果你上一步创建了可选独立 swap 分区，再启用它：
+如果上一步建了可选的独立 swap 分区，再启用它：
 
 ```bash
 swapon /dev/nvmeXnYpZ
@@ -503,9 +610,9 @@ pacstrap /mnt base base-devel linux linux-firmware btrfs-progs
 pacstrap /mnt networkmanager vim sudo zsh zsh-completions
 ```
 
-> 如遇 GPG 错误，多半是镜像旧：`pacman -S archlinux-keyring` 后重试。
+> 遇到 GPG 错误多半是镜像过时：`pacman -S archlinux-keyring` 之后重试。
 
-不要漏装 `btrfs-progs`（否则进系统挂不了 Btrfs）和 `networkmanager`（否则进系统连不上网）。
+`btrfs-progs`（否则进系统挂不了 Btrfs）和 `networkmanager`（否则进系统连不上网）这两个包千万别漏装。
 
 可选其他内核：
 
@@ -515,13 +622,13 @@ pacstrap /mnt linux-lts linux-lts-headers   # 更保守，适合兜底
 pacstrap /mnt linux-hardened linux-hardened-headers # 安全加固取向，兼容性略差
 ```
 
-默认 `linux` 足够用。
+默认的 `linux` 已经够用了。
 
 ### 5.2 生成 fstab
 
 ```bash
 genfstab -U /mnt > /mnt/etc/fstab
-cat /mnt/etc/fstab           # 复查，默认应该有 / /home /boot/efi 三条。
+cat /mnt/etc/fstab           # 复查一下，默认应该有 / /home /boot/efi 三条。
 ```
 
 ### 5.3 进入新系统
@@ -530,7 +637,7 @@ cat /mnt/etc/fstab           # 复查，默认应该有 / /home /boot/efi 三条
 arch-chroot /mnt
 ```
 
-提示符变样后，**你已经身处新系统**，下文都在 chroot 环境里。
+提示符变样后，**你已经身处新系统**了，下文的命令都在 chroot 环境里跑。
 
 ### 5.4 主机名与 hosts
 
@@ -550,7 +657,7 @@ vim /etc/hosts
 127.0.1.1   arch.localdomain arch
 ```
 
-> `vim` 按 `i` 进入编辑模式，按 `Esc` 回到普通模式，输入 `:wq` 保存退出。这里的 arch 是主机名，和 hostname 保持一致。
+> `vim` 按 `i` 进入编辑模式，按 `Esc` 回到普通模式，输入 `:wq` 保存退出。这里的 arch 是主机名，跟 hostname 保持一致。
 
 ### 5.5 时区与硬件时钟
 
@@ -565,14 +672,14 @@ hwclock --systohc
 vim /etc/locale.gen
 ```
 
-去掉 `en_US.UTF-8 UTF-8` 和 `zh_CN.UTF-8 UTF-8` 前面的 `#`，保存。
+把 `en_US.UTF-8 UTF-8` 和 `zh_CN.UTF-8 UTF-8` 前面的 `#` 去掉，保存。
 
 ```bash
 locale-gen
 echo 'LANG=en_US.UTF-8' > /etc/locale.conf
 ```
 
-> ⚠️ `/etc/locale.conf` **不要**设成 `zh_CN.UTF-8`，TTY 会乱码。
+> ⚠️ 这里**只是临时**用 `en_US.UTF-8`。当前还在 TTY 里跑，把 `LANG` 设成 `zh_CN.UTF-8` 会因为 TTY 字体没有中文字形而显示成方块。进了桌面之后再切到 `zh_CN.UTF-8` 不影响（桌面环境一般通过区域设置覆盖系统 locale，不会动到 TTY）。
 
 ### 5.7 root 密码
 
@@ -580,7 +687,7 @@ echo 'LANG=en_US.UTF-8' > /etc/locale.conf
 passwd root
 ```
 
-输入时不会显示字符，正常现象。
+输入时不会显示字符，这是正常现象。
 
 ### 5.8 微码
 
@@ -593,11 +700,11 @@ pacman -S amd-ucode       # AMD CPU
 
 ## 第六部分：安装双系统引导（GRUB + os-prober）
 
-本指南使用 GRUB。可选引导器还有：
+本指南选 GRUB。其他可选引导器还有：
 
 - `limine`：配置直观、轻量、启动快。
-- `systemd-boot` / `system-boot`：极简，适合只引导 Linux 或愿意手写 loader entry 的用户；通常要求内核 / initramfs 放在 ESP 或 XBOOTLDR
-- `rEFInd`：自动扫描 EFI 程序，界面友好，适合多系统；配置方式和 GRUB 不同
+- `systemd-boot` / `system-boot`：极简，适合只引导 Linux 或愿意自己手写 loader entry 的用户；通常要求内核 / initramfs 放在 ESP 或 XBOOTLDR。
+- `rEFInd`：自动扫描 EFI 程序，界面友好，适合多系统；配置方式和 GRUB 不一样。
 
 ### 6.1 装包
 
@@ -609,7 +716,7 @@ pacman -S grub efibootmgr os-prober
 - `efibootmgr`：写 NVRAM 启动项
 - `os-prober`：让 GRUB 自动识别 Windows Boot Manager
 
-只装 Arch 时可以不装 `os-prober`，但装了也无害。多硬盘双系统如果 Windows 在另一块盘上，`os-prober` 要等进系统后、所有相关分区都能被探测到时再跑一次 `grub-mkconfig`。
+只装 Arch 时可以不装 `os-prober`，装了也没坏处。多硬盘双系统下，如果 Windows 在另一块盘上，`os-prober` 要等进系统后、所有相关分区都能被探测到时，再跑一次 `grub-mkconfig`。
 
 ### 6.2 把 GRUB 装到 EFI 分区
 
@@ -617,9 +724,9 @@ pacman -S grub efibootmgr os-prober
 grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=ARCH
 ```
 
-`--efi-directory` 指向我们刚刚挂载 Windows ESP 的位置。`ARCH` 是我们的命名，可以更换。安装完后 `grubx64.efi` 会出现在 `/boot/efi/EFI/ARCH/` 下，跟 Windows 自己的 `/boot/efi/EFI/Microsoft/` 互不干扰。
+`--efi-directory` 指向刚才挂载 Windows ESP 的位置。`ARCH` 是自己起的名字，想换也行。安装完后 `grubx64.efi` 会出现在 `/boot/efi/EFI/ARCH/` 下，和 Windows 自己的 `/boot/efi/EFI/Microsoft/` 互不干扰。
 
-如果是只装 Arch 或 Arch 盘自建 ESP，`--efi-directory=/boot/efi` 仍然不变；区别只是 `/boot/efi` 挂载的是你新建的 ESP，而不是 Windows ESP。
+只装 Arch 或 Arch 盘自建 ESP 的情况下，`--efi-directory=/boot/efi` 不变；区别只是 `/boot/efi` 挂载的是你新建的 ESP，而不是 Windows 的 ESP。
 
 ### 6.3 修改 GRUB 默认配置
 
@@ -627,18 +734,19 @@ grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=ARCH
 vim /etc/default/grub
 ```
 
-调整三处：
+要调整三处：
 
 1. 把 `GRUB_CMDLINE_LINUX_DEFAULT="loglevel=3 quiet"` 改成
    `GRUB_CMDLINE_LINUX_DEFAULT="loglevel=5 nowatchdog"`
-   （去掉 `quiet`，把日志级别调到 5，加 `nowatchdog` 关闭通用看门狗以提升开关机速度）
-   如果是 Intel 平台且仍看到 `iTCO_wdt` 相关看门狗没有被禁用，说明 `nowatchdog` 没关掉 Intel TCO 硬件看门狗，改成 `modprobe.blacklist=iTCO_wdt` 即可。
-2. **新增一行**让 os-prober 工作来引导 Windows：
+   - 去掉 `quiet`、把 `loglevel` 调到 `5`：启动时 NOTICE / WARNING 都可见，新装机排错最有用的级别
+   - `nowatchdog` 关掉通用看门狗，关机会快几秒
+   - 如果是 Intel 平台、且仍然看到 `iTCO_wdt` 之类看门狗没被禁用，说明 `nowatchdog` 没关掉 Intel TCO 硬件看门狗，再追加 `modprobe.blacklist=iTCO_wdt` 即可
+2. **加一行**让 os-prober 启用，从而引导 Windows：
    ```
    GRUB_DISABLE_OS_PROBER=false
    ```
    只装 Arch 时可以跳过这一行。
-3. 联想小新 / YOGA 14s 2021 之类机型如果出现键盘失灵，再加 `i8042.dumbkbd`。
+3. 联想小新 / YOGA 14s 2021 一类机型如果出现键盘失灵，再加 `i8042.dumbkbd`。
 
 ### 6.4 生成最终配置
 
@@ -646,17 +754,17 @@ vim /etc/default/grub
 grub-mkconfig -o /boot/grub/grub.cfg
 ```
 
-输出里如果看到类似：
+输出里看到类似：
 
 ```
 Found Windows Boot Manager on /dev/nvmeXnYpA@/EFI/Microsoft/Boot/bootmgfw.efi
 ```
 
-说明 Windows 已经被识别，GRUB 菜单里会出现 Windows 条目。
+就说明 Windows 已经被识别，GRUB 菜单里会出现 Windows 条目。
 
-> 如果 Windows 装在另一块物理硬盘上，chroot 里的 `os-prober` 可能识别不到。先继续安装，进入系统后确认能看到 Windows 盘，再 `sudo grub-mkconfig -o /boot/grub/grub.cfg` 一次。
+> 如果 Windows 装在另一块物理硬盘上，chroot 里的 `os-prober` 可能识别不到。先继续往下装，进入系统后确认能看到 Windows 盘，再 `sudo grub-mkconfig -o /boot/grub/grub.cfg` 一次。
 
-> 某些主板（如部分微星 Z170）不认自定义 EFI 名，GRUB 引导项无法出现。重新挂载并 chroot 后追加 `--removable` 参数：
+> 某些主板（比如部分微星 Z170）不认自定义 EFI 名，GRUB 引导项可能不出现。重新挂载并 chroot 后追加 `--removable` 参数：
 > `grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=ARCH --removable`
 
 ### 6.5 退出、卸载、重启
@@ -667,15 +775,15 @@ umount -R /mnt
 reboot
 ```
 
-**重启前先拔 U 盘**，不然又进安装环境。
+**重启前先拔 U 盘**，不然又会进安装环境。
 
 ---
 
 ## 第七部分：第一次进入新系统
 
-GRUB 菜单里应该能看到 `Arch Linux` 和 `Windows Boot Manager` 两项。如果还没关闭 BitLocker / 设备加密，第一次进 Windows 可能要求恢复密钥；建议进 Windows 后暂停或关闭加密，确认双系统稳定后再决定是否重新启用。
+GRUB 菜单里应该能看到 `Arch Linux` 和 `Windows Boot Manager` 两个条目。如果还没关闭 BitLocker / 设备加密，第一次进 Windows 可能会要求恢复密钥；建议进 Windows 后暂停或关闭加密，等双系统稳定运行后再决定要不要重新启用。
 
-进入 Arch 后用 `root` 登录，然后：
+进入 Arch 后用 `root` 登录，接着：
 
 ### 7.1 启用网络
 
@@ -694,7 +802,7 @@ nmtui
 
 ### 7.2 配置 swap
 
-普通桌面 / 笔记本优先用 `zram`。它在内存里提供压缩 swap，不写磁盘，通常比传统 swap 分区更适合桌面。
+桌面 / 笔记本日常优先用 `zram`。它在内存里开一块压缩 swap，不写磁盘，通常比传统 swap 分区更适合桌面场景。
 
 ```bash
 pacman -S zram-generator
@@ -718,24 +826,24 @@ systemctl start systemd-zram-setup@zram0.service
 swapon --show
 ```
 
-`zram-size` 这里表示最多用一半内存。内存很小可以调大，内存很大通常没必要给太多。
+`zram-size` 表示最多用一半内存。内存小可以调大点，内存很大其实没必要给太多。
 
 **可选：swapfile**
 
-需要磁盘 swap 但不想重新分区时，用 swapfile。Btrfs 上不要把 swapfile 放在根子卷 `/`，否则会影响根快照；本指南单独挂载 `@swap` 到 `/swap`：
+要磁盘 swap、但又不想重新分区，用 swapfile。Btrfs 上不要把 swapfile 放在根子卷 `/`，否则会影响根快照；本指南单独把 `@swap` 挂到 `/swap`：
 
 ```bash
-# 8G是示例、根据实际需求调整，若要休眠则应 >= 物理内存
+# 8G 是示例，按需调整；要休眠就 >= 物理内存
 btrfs filesystem mkswapfile --size 8G /swap/swapfile
 swapon /swap/swapfile
 echo '/swap/swapfile none swap defaults 0 0' >> /etc/fstab
 ```
 
-大小按需求改。`/swap` 是独立子卷，不纳入根快照，避免 Snapper / Timeshift 被活跃 swapfile 卡住。休眠还要把 swapfile 做到接近物理内存大小，并配置 `resume`。
+大小按需求改。`/swap` 是独立子卷，不纳入根快照，避免 Snapper / Timeshift 被活跃 swapfile 卡住。要休眠的话，swapfile 大小要接近物理内存，再额外配置 `resume`。
 
 **不推荐：独立 swap 分区**
 
-只有在你已经按第四部分创建了独立 swap 分区才用：
+仅当你按第四部分已经建好独立 swap 分区时才用：
 
 ```bash
 mkswap /dev/nvmeXnYpZ
@@ -750,9 +858,9 @@ UUID=<swap-uuid> none swap defaults 0 0
 
 **可选：启用休眠到磁盘**
 
-`zram` 不能休眠。要 hibernate，必须额外准备**磁盘 swap**：优先用 `/swap/swapfile`，大小建议 ≥ 物理内存；已有独立 swap 分区也可以用。
+`zram` 不能用来休眠。要想 hibernate，必须额外准备**磁盘 swap**：优先用 `/swap/swapfile`，大小建议 ≥ 物理内存；已有独立 swap 分区也可以。
 
-先确认 initramfs 有 `resume` hook：
+先确认 initramfs 里有 `resume` hook：
 
 ```bash
 vim /etc/mkinitcpio.conf
@@ -805,7 +913,7 @@ grub-mkconfig -o /boot/grub/grub.cfg
 systemctl hibernate
 ```
 
-机器关机后再开机，能恢复到休眠前状态就成功。失败时先从 GRUB 去掉 `resume...` 参数，再检查 UUID、offset、swap 大小和 `HOOKS` 顺序。
+机器关机后再开机，能恢复到休眠前的状态就算成功。失败时先把 GRUB 里的 `resume...` 参数去掉，再回头检查 UUID、offset、swap 大小和 `HOOKS` 顺序。
 
 ### 7.3 看一眼系统信息
 
@@ -814,21 +922,21 @@ pacman -S fastfetch
 fastfetch
 ```
 
-到这一步，一个**最小可用的 Arch Linux** 已经装好了。
+到这一步，一个**最小可用的 Arch Linux** 就装好了。
 
 ---
 
 ## 第八部分：安装桌面环境
 
-到目前为止系统只有 TTY 命令行。这一节装图形桌面，**默认装 KDE Plasma**，再简单介绍其他常见选择（GNOME / Cinnamon / Xfce / Hyprland / Niri / Sway·i3）。
+到这一步系统还只有 TTY 命令行。本节装图形桌面，**默认走 KDE Plasma**，再顺带介绍几个其他常见选择（GNOME / Cinnamon / Xfce / Hyprland / Niri / Sway·i3）。
 
-DE 和 WM 也可以同时装多套，SDDM / GDM 在登录时让你选会话。但混装可能造成 GTK/Qt 主题不一致、portal 冲突等小问题，不建议在主力系统上长期混用。
+DE 和 WM 其实可以同时装多套，SDDM / GDM 会在登录时让你选会话。不过混装可能带来 GTK/Qt 主题不一致、portal 冲突等小问题，主力系统不建议长期混用。
 
 ### 8.1 前置准备（任意桌面都要做）
 
 #### 8.1.1 创建普通用户
 
-用 root 长期跑桌面是坏习惯。先建一个普通用户，加入 `wheel` 组，给它 sudo 权限。
+用 root 长期跑桌面是个坏习惯。先建一个普通用户，加进 `wheel` 组，给它 sudo 权限。
 
 ```bash
 useradd -m -G wheel -s /bin/bash myusername
@@ -838,17 +946,17 @@ EDITOR=vim visudo
 
 在 visudo 里去掉 `%wheel ALL=(ALL:ALL) ALL` 前的 `#`，保存退出。
 
-如果想把默认 shell 从 Bash 换成 Zsh，有两种做法：
+想把默认 shell 从 Bash 换成 Zsh，有两种做法：
 
 ```bash
 # 创建用户时直接指定
 useradd -m -G wheel -s /bin/zsh myusername
 
-# 已经创建过用户，之后再改
+# 已经创建过用户，事后再改
 chsh -s /bin/zsh myusername
 ```
 
-改完重新登录生效。想确认可用 shell 路径，先看 `/etc/shells`；例如 `chsh -s /usr/bin/fish myusername` 也同理。
+改完重新登录就能生效。要确认可用 shell 路径，先看 `/etc/shells`；比如 `chsh -s /usr/bin/fish myusername` 也是一样的用法。
 
 #### 8.1.2 开启 multilib 和 archlinuxcn 源
 
@@ -856,8 +964,11 @@ chsh -s /bin/zsh myusername
 vim /etc/pacman.conf
 ```
 
-- 去掉 `[multilib]` 一节两行的 `#`（32 位库，Steam 等要用）
-- 文件末尾追加 archlinuxcn：
+要改三处：
+
+1. 去掉 `[options]` 一节里 `Color`、`ParallelDownloads = 5`、`VerbosePkgLists` 前的 `#`。开启并行下载后大版本更新明显更快。
+2. 去掉 `[multilib]` 一节那两行前面的 `#`（32 位库，Steam 等要用）。
+3. 在文件末尾追加 archlinuxcn：
 
 ```
 [archlinuxcn]
@@ -878,7 +989,7 @@ pacman -S yay                     # AUR helper
 
 ### 8.2 默认方案：KDE Plasma
 
-KDE Plasma 是基于 Qt 的现代桌面，布局类 Windows（任务栏、开始菜单、系统托盘），开箱即用程度高、可调项多，从 Windows 迁移过来阻力较小。
+KDE Plasma 是基于 Qt 的现代桌面，布局类 Windows（任务栏、开始菜单、系统托盘），开箱即用程度高、可调项也多，从 Windows 迁过来阻力较小。
 
 #### 8.2.1 安装
 
@@ -886,19 +997,19 @@ KDE Plasma 是基于 Qt 的现代桌面，布局类 Windows（任务栏、开始
 pacman -S plasma-meta konsole dolphin sddm
 ```
 
-- `plasma-meta`：KDE Plasma 元包，含合成器、面板、系统设置等
+- `plasma-meta`：KDE Plasma 元包，包含合成器、面板、系统设置等
 - `konsole`：默认终端
 - `dolphin`：默认文件管理器
 - `sddm`：默认 greeter
 
-KDE 默认是 X11 会话。要用 Wayland 再追加：
+KDE 默认走 X11 会话。要用 Wayland 再追加：
 
 ```bash
 pacman -S plasma-workspace xdg-desktop-portal xdg-desktop-portal-kde
 # N 卡用户再加: pacman -S egl-wayland
 ```
 
-登录界面会同时列出 Plasma (X11) 和 Plasma (Wayland) 两个会话，可任选。
+登录界面会同时列出 Plasma (X11) 和 Plasma (Wayland) 两个会话，按需选。
 
 #### 8.2.2 启用 SDDM
 
@@ -943,9 +1054,9 @@ sudo pacman -S fcitx5-im fcitx5-rime
 
 > `fcitx5-im` 是元包（含 fcitx5、配置工具、Qt/GTK 模块）。
 >
-> `fcitx5-chinese-addons` 提供 Fcitx 5 自带的智能拼音 / 双拼 / 五笔等方案，配置少、开箱即用，但词库和现代化程度不如雾凇 / 万象这类 Rime 社区方案。
+> `fcitx5-chinese-addons` 提供 Fcitx 5 自带的智能拼音 / 双拼 / 五笔等方案，配置少、开箱即用，但词库和现代化程度不如雾凇 / 万象之类的 Rime 社区方案。
 >
-> Rime 是一个**输入法引擎**，本身只附带几个粗糙的基础方案；真正好用的是上层的社区配置（雾凇拼音 / 万象拼音 等），见 12.10。
+> Rime 是一个**输入法引擎**，本身只附带几个比较粗糙的基础方案；真正好用的是上层的社区配置（雾凇拼音 / 万象拼音 等），见 12.10。
 
 环境变量：
 
@@ -963,17 +1074,17 @@ EOF
 
 注销重登；进「系统设置 → 区域设置 → 输入法」→ 添加 **Rime** 或 **Pinyin**。`Ctrl+空格` 切换中英文。
 
-如果选的是 Rime，下一步建议换成现代化的社区方案（雾凇拼音 / 万象拼音），见 **12.10 输入法补充**。
+选的是 Rime 的话，下一步建议换成更现代的社区方案（雾凇拼音 / 万象拼音），见 **12.10 输入法补充**。
 
 #### 8.2.5 把系统语言改成中文
 
 系统设置 → 区域设置 → 语言 → Add languages → 选「中文」拖到第一位 → Apply → 注销重登。
 
-> **不要**改 `Formats` 里的值，保持 `en_US` 或 `zh_CN`，否则会出现「一半中文一半英文」的尴尬。
+> **不要**改 `Formats` 里的值，保持 `en_US` 或 `zh_CN` 即可，否则会出现「一半中文一半英文」的尴尬。
 
 ### 8.3 GNOME
 
-GNOME 是 GTK 阵营的旗舰桌面。工作流跟其他桌面差别明显：**没有传统任务栏**，靠 Super 键唤起活动概览 + 动态工作区串起来；触屏 / 触控板手势体验好；定制性弱，需要 GNOME Extensions 来补。
+GNOME 是 GTK 阵营的旗舰桌面。工作流跟其他桌面差别明显：**没有传统任务栏**，靠 Super 键唤起活动概览 + 动态工作区串起来；触屏 / 触控板手势体验好；可定制性弱，需要 GNOME Extensions 来补。
 
 ```bash
 pacman -S gnome gnome-tweaks            # 核心
@@ -981,13 +1092,13 @@ pacman -S gnome-extra                   # 可选：附带更多 GNOME 应用
 systemctl enable gdm                    # 配套的 greeter
 ```
 
-- 默认终端：`gnome-terminal`（或较新版的 `kgx` / Console）
-- 默认文件管理器：`nautilus`（叫「文件」）
-- Wayland 是默认会话
+- 默认终端：`gnome-terminal`（或较新版本里的 `kgx` / Console）
+- 默认文件管理器：`nautilus`（汉化叫「文件」）
+- 默认走 Wayland 会话
 
 #### 8.3.1 中文输入法（ibus）
 
-GNOME 和 ibus 集成最深，**GNOME 下优先用 ibus，不建议照搬 KDE 小节里的 fcitx5 环境变量**。
+GNOME 跟 ibus 集成最深，**GNOME 下优先用 ibus，不建议照搬 KDE 小节里的 fcitx5 环境变量**。
 
 ```bash
 pacman -S ibus ibus-libpinyin
@@ -1016,7 +1127,7 @@ systemctl enable lightdm
 
 ### 8.5 Xfce
 
-老牌轻量级桌面，GTK 2/3 混编，资源占用低，对老硬件和虚拟机非常友好。面板可任意拖动摆放，布局自由。外观比较老派。
+老牌轻量级桌面，GTK 2/3 混编，资源占用低，对老硬件和虚拟机非常友好。面板可以任意拖动摆放，布局自由。外观比较老派。
 
 ```bash
 pacman -S xfce4 xfce4-goodies
@@ -1031,7 +1142,7 @@ systemctl enable lightdm
 
 从这里开始进入**窗口管理器（WM）**的世界 —— 不再是「装一个包就齐活」，而是要自己把状态栏、launcher、终端、锁屏、壁纸、portal 一件件拼起来。
 
-Hyprland 是基于 wlroots 的动态平铺 Wayland 合成器，主打**视觉特效**（毛玻璃、动画、过渡曲线）和**高可配**。配置文件驱动（`~/.config/hypr/hyprland.conf`），社区活跃。
+Hyprland 是基于 wlroots 的动态平铺 Wayland 合成器，主打**视觉特效**（毛玻璃、动画、过渡曲线）和**高可配性**。配置文件驱动（`~/.config/hypr/hyprland.conf`），社区活跃。
 
 最小一套：
 
@@ -1042,11 +1153,11 @@ pacman -S xdg-desktop-portal-hyprland   # 截图 / 录屏 / 文件选择对话�
 pacman -S polkit-kde-agent              # 图形 polkit 鉴权（弹密码框）
 ```
 
-不带显示管理器也能用：在 TTY 登录后执行 `hyprland` 即可。需要 greeter 的话 `pacman -S sddm; systemctl enable sddm`，SDDM 会自动识别 Hyprland 会话。
+不带显示管理器也能用：在 TTY 登录后直接 `hyprland` 即可。需要 greeter 的话 `pacman -S sddm; systemctl enable sddm`，SDDM 会自动识别 Hyprland 会话。
 
 ### 8.7 Niri
 
-Niri 是相对新的**卷动式（scrollable）平铺** Wayland 合成器，灵感来自 GNOME 的 PaperWM 扩展。**没有传统的工作区或 master/stack 概念**，所有窗口排在一条无限长的水平卷轴上，左右滚动浏览。
+Niri 是相对比较新的**卷动式（scrollable）平铺** Wayland 合成器，灵感来自 GNOME 的 PaperWM 扩展。**没有传统工作区或 master/stack 概念**，所有窗口排在一条无限长的水平卷轴上，左右滚动浏览。
 
 ```bash
 pacman -S niri waybar fuzzel alacritty
@@ -1079,7 +1190,7 @@ pacman -S i3-wm i3status i3lock dmenu rxvt-unicode xorg-server xorg-xinit
 
 ## 第九部分：Btrfs 快照与 grub-btrfs
 
-Btrfs 最大的好处之一就是**原生快照** —— 想搞事之前先拍一张，搞挂了一键回滚。本节推荐 `snapper`，它更贴近 Arch / openSUSE 风格，命令行和自动快照都清晰；如果你更想要图形界面和简单向导，也可以选 `timeshift`。两者不要混着管理同一个根分区。
+Btrfs 最大的好处之一就是**原生快照** —— 想折腾之前先拍一张，搞挂了一键回滚。本节推荐 `snapper`，它更贴近 Arch / openSUSE 风格，命令行和自动快照都比较清晰；如果更想要图形界面和向导，也可以选 `timeshift`。但同一个根分区**不要混着两种工具管**。
 
 ### 9.1 先删掉 fstab 里的 subvolid
 
@@ -1087,7 +1198,7 @@ Btrfs 最大的好处之一就是**原生快照** —— 想搞事之前先拍�
 sudo sed -i -E 's/(subvolid=[0-9]+,)|(,subvolid=[0-9]+)//g' /etc/fstab
 ```
 
-子卷除了名字（`subvol=@`）还有数字 ID（`subvolid=256`）。回滚工具可能会新建同名子卷，新子卷的 ID 跟原来不一样。如果 fstab 用 `subvolid=` 挂载，下次开机找不到根 → 卡 emergency shell。删掉 subvolid、只按名字 `subvol=@` 挂载，回滚之后才能正常开机。
+子卷除了名字（`subvol=@`），还有一个数字 ID（`subvolid=256`）。回滚工具可能会新建一个同名子卷，但 ID 跟原来不一样。如果 fstab 用 `subvolid=` 挂载，下次开机就找不到根分区，会卡在 emergency shell。删掉 subvolid，只按名字 `subvol=@` 挂载，回滚之后才能正常开机。
 
 ### 9.2 推荐方案：Snapper
 
@@ -1107,7 +1218,7 @@ sudo snapper -c root create-config /
 sudo vim /etc/snapper/configs/root
 ```
 
-建议先改这几项，避免快照无限堆：
+建议先改这几项，避免快照无限堆积：
 
 ```ini
 TIMELINE_CREATE="yes"
@@ -1135,35 +1246,35 @@ sudo snapper -c root list
 
 ### 9.3 可选方案：Timeshift
 
-Timeshift 更适合想要图形界面的人，配置少，上手快：
+Timeshift 更适合想要图形界面的人，配置少、上手快：
 
 ```bash
 sudo pacman -S timeshift
 sudo systemctl enable --now cronie       # Timeshift 用 cron 跑定时快照
 ```
 
-开始菜单打开 Timeshift（或终端 `sudo timeshift-gtk`），首次向导：
+打开 Timeshift（或在终端跑 `sudo timeshift-gtk`），首次会有个向导：
 
 1. **快照类型**：选 `BTRFS`
-2. **快照位置**：选你装 Arch 的那块 Btrfs 分区
-3. **快照计划**：按需勾选 每小时 / 每天 / 每周 / 每月 及保留张数
+2. **快照位置**：选装 Arch 的那块 Btrfs 分区
+3. **快照计划**：按需勾选 每小时 / 每天 / 每周 / 每月 以及保留张数
 4. **要快照的子卷**：`@`（根）必选；想连家目录一起快照就勾上 `@home`
 5. 完成
 
-> Timeshift **只认 Ubuntu 式子卷布局**（`@` / `@home`）。
+> Timeshift **只认 Ubuntu 风格的子卷布局**（`@` / `@home`）。
 >
-> 若使用 `ext4` 则选 `RSYNC`。
+> 如果用 `ext4` 则选 `RSYNC`。
 
 ### 9.4 立刻拍第一张快照
 
-如果用 Snapper，前面已经拍过。之后可以随时：
+用 Snapper 的话前面已经拍过了。后续可以随时：
 
 ```bash
 sudo snapper -c root create --description "before-risky-change"
 sudo snapper -c root list
 ```
 
-如果用 Timeshift，GUI → 点 **Create** → 描述写「桌面装完、装显卡驱动前」之类 → 等几秒搞定。
+用 Timeshift 的话，GUI → 点 **Create** → 描述填「桌面装完、装显卡驱动前」之类 → 等几秒搞定。
 
 Timeshift 命令行：
 
@@ -1179,9 +1290,9 @@ sudo pacman -S grub-btrfs inotify-tools
 sudo systemctl enable --now grub-btrfsd.service
 ```
 
-如果用 Snapper，默认 `grub-btrfsd` 监视 `/.snapshots`，通常不用改。之后每次创建快照，`grub-btrfsd` 都会自动跑 `grub-mkconfig`，把快照塞进 GRUB 启动菜单。
+用 Snapper 的话，`grub-btrfsd` 默认监视 `/.snapshots`，通常不用改。之后每次创建快照，`grub-btrfsd` 会自动跑 `grub-mkconfig`，把快照塞进 GRUB 启动菜单。
 
-如果用 Timeshift，需要改成监视 Timeshift：
+用 Timeshift 的话，需要改成监视 Timeshift：
 
 ```bash
 sudo systemctl edit grub-btrfsd.service
@@ -1206,33 +1317,33 @@ sudo systemctl restart grub-btrfsd.service
 
 **还能进桌面**：
 
-- Snapper：`sudo snapper -c root list` 找编号，再用 `sudo snapper -c root undochange <旧编号>..<新编号>` 回退文件级变更；需要完整根回滚时建议从安装盘 chroot 后处理
+- Snapper：`sudo snapper -c root list` 找到编号，再用 `sudo snapper -c root undochange <旧编号>..<新编号>` 回退文件级变更；如果需要完整根回滚，建议从安装盘 chroot 进去再处理
 - Timeshift：打开 Timeshift → 选目标快照 → Restore → 重启
 
 **进不去桌面 / 黑屏**：
 
-1. 开机时在 GRUB 菜单选 `Arch Linux snapshots`，再选要恢复的快照进入
-2. 这个快照默认**只读**挂载，先在里面做点检查，确认是想要回滚的那张
-3. 如果用 Timeshift，跑：
+1. 开机时在 GRUB 菜单选 `Arch Linux snapshots`，再选要恢复的那张快照进去
+2. 这个快照默认**只读**挂载，先在里面检查一下，确认是想要回滚的那张
+3. 用 Timeshift 的话，跑：
    ```bash
    sudo timeshift --list                    # 找到快照名
    sudo timeshift --restore --snapshot '2026-05-19_22-00-01' # 例子
    ```
-   或在 Timeshift GUI 里点 Restore。
-4. 如果用 Snapper，优先从安装 U 盘进安装环境，按第四部分挂载根分区后 `arch-chroot /mnt`，再根据 `sudo snapper -c root list` 的编号回滚
+   或者在 Timeshift GUI 里点 Restore。
+4. 用 Snapper 的话，优先从安装 U 盘进安装环境，按第四部分挂载根分区后 `arch-chroot /mnt`，再根据 `sudo snapper -c root list` 的编号回滚
 5. 重启
 
-> 进阶：装 `grub-btrfs-overlayfs` initramfs hook 后，只读快照启动时所有写操作会自动重定向到内存（overlayfs），用起来像 live-cd，不会污染快照本身。
+> 进阶：装上 `grub-btrfs-overlayfs` initramfs hook 之后，只读快照启动时所有写操作会自动重定向到内存（overlayfs），用起来像 live-cd，不会污染快照本身。
 
 ---
 
 ## 第十部分：显卡驱动
 
-虚拟机 / 仅核显的台式机大多数情况下装好 `mesa` 就齐活；但 NVIDIA 独显、双显卡笔记本、AMD 老 APU 都有各自的坑。这一节按集显 / 独显 / 双显卡分开说明。
+虚拟机和只有核显的台式机大多数情况下装好 `mesa` 就够了；但 NVIDIA 独显、双显卡笔记本、老 AMD APU 各有各的坑。本节按集显 / 独显 / 双显卡分开讲。
 
-> 按第九部分的顺序，到这一步 **Snapper 或 Timeshift 应该已经配好并拍过快照**。装显卡驱动黑屏不算罕见，有快照就能从 GRUB 滚回去。
+> 按第九部分的顺序，到这一步 **Snapper 或 Timeshift 应该已经配好并拍过快照**了。装显卡驱动后黑屏并不罕见，有快照就能从 GRUB 滚回去。
 >
-> 黑屏不要慌：用 `Ctrl + Alt + F3`–`F6` 切到 TTY，从 TTY 里改回配置 / 卸载错误的包 / 回滚快照都行。笔记本可能要同时按 `Fn` 键。
+> 黑屏不要慌：按 `Ctrl + Alt + F3`–`F6` 切到 TTY，从 TTY 里改回配置 / 卸载错误的包 / 回滚快照都行。笔记本可能要同时按 `Fn` 键。
 
 ### 10.1 Intel 核显
 
@@ -1244,7 +1355,7 @@ sudo pacman -S mesa lib32-mesa vulkan-intel lib32-vulkan-intel intel-media-drive
 
 - `vulkan-intel`：Intel HD 4000 及之后支持 Vulkan
 - `intel-media-driver`：硬件视频编解码（VAAPI），Broadwell 及之后；更老的 CPU 改用 `libva-intel-driver`
-- **不要装** `xf86-video-intel`（已弃用，反而会引起卡顿/撕裂）。Xorg 用内置 `modesetting` 即可
+- **千万不要装** `xf86-video-intel`（已弃用，反而会带来卡顿/撕裂）。Xorg 用内置的 `modesetting` 就行
 
 ### 10.2 AMD 集显 / 独显
 
@@ -1259,13 +1370,13 @@ AMD 桌面端**全部用开源驱动**就行，按架构分两档：
   sudo pacman -S mesa lib32-mesa xf86-video-ati
   ```
 
-> 不知道架构？查显卡型号 → [TechPowerUp GPU 数据库](https://www.techpowerup.com/gpu-specs/) → 看 _Architecture_ 字段。
+> 不清楚架构？查显卡型号 → [TechPowerUp GPU 数据库](https://www.techpowerup.com/gpu-specs/) → 看 _Architecture_ 字段。
 >
 > 闭源 AMDGPU PRO（专业图形/计算才需要）和已弃用的 Catalyst 都不要装。
 
 ### 10.3 NVIDIA 独显
 
-NVIDIA 在 Linux 下必须装专有驱动才能跑出正常性能。按代际选包：
+NVIDIA 在 Linux 下必须装专有驱动才能发挥正常性能。按显卡代际选包：
 
 | 显卡代际                           | 推荐包                                                |
 | ---------------------------------- | ----------------------------------------------------- |
@@ -1285,9 +1396,9 @@ sudo pacman -S nvidia-open nvidia-utils lib32-nvidia-utils nvidia-settings
 sudo pacman -S nvidia nvidia-utils lib32-nvidia-utils nvidia-settings
 ```
 
-> 跑非 `linux` 内核（`linux-zen` / `linux-lts` / `linux-hardened`）就把包名换 dkms 版本：`nvidia` → `nvidia-dkms`，`nvidia-open` → `nvidia-open-dkms`。
+> 跑非默认 `linux` 内核（`linux-zen` / `linux-lts` / `linux-hardened`）的话，把包名换成 dkms 版本：`nvidia` → `nvidia-dkms`，`nvidia-open` → `nvidia-open-dkms`。
 
-装完之后改 mkinitcpio 避免 nouveau 冲突：
+装完之后改一下 mkinitcpio，避免和 nouveau 冲突：
 
 ```bash
 sudo vim /etc/mkinitcpio.conf
@@ -1299,7 +1410,7 @@ sudo mkinitcpio -P
 
 #### 10.3.1 Wayland 下 N 卡
 
-KDE / GNOME 上 N 卡 Wayland 在驱动 565+ 之后已经基本可用，但仍需要：
+KDE / GNOME 上 N 卡 Wayland 在 565+ 驱动之后已经基本可用，但仍然需要：
 
 1. 额外装 `egl-wayland`
 2. 启用 `nvidia-drm.modeset=1`：编辑 `/etc/default/grub`，在 `GRUB_CMDLINE_LINUX_DEFAULT` 里追加 `nvidia-drm.modeset=1`，然后 `sudo grub-mkconfig -o /boot/grub/grub.cfg`
@@ -1308,15 +1419,15 @@ KDE / GNOME 上 N 卡 Wayland 在驱动 565+ 之后已经基本可用，但仍�
 
 先**按 10.1 / 10.2 + 10.3 各自装好两套驱动**。
 
-> 老 Arch 教程里常见的 **`optimus-manager` 已停止积极维护、不支持 Wayland**。
+> 老 Arch 教程里常见的 **`optimus-manager` 已经停止积极维护，也不支持 Wayland**。
 
 #### 10.4.1 方案 A：PRIME render offload（默认推荐）
 
-最轻量，无需切档。装 `nvidia-prime` 后用 `prime-run` 前缀启动需要独显的程序：
+最轻量，无需切档。装好 `nvidia-prime` 之后用 `prime-run` 前缀启动需要独显的程序：
 
 ```bash
 sudo pacman -S nvidia-prime
-prime-run glxinfo | grep "OpenGL renderer"     # 验证：应输出 NVIDIA
+prime-run glxinfo | grep "OpenGL renderer"     # 验证一下：应该输出 NVIDIA
 prime-run steam                                # 用独显跑 Steam
 ```
 
@@ -1324,11 +1435,11 @@ Steam 单游戏 → 属性 → 启动选项填 `prime-run %command%`。
 
 KDE Plasma 6 / GNOME 在文件管理器和任务栏的应用右键菜单里都内置了「使用独显运行 / Launch using dedicated GPU」入口，比命令行前缀更顺手。
 
-> AMD 独显 + AMD/Intel 核显的笔记本更简单：`DRI_PRIME=1 %command%`，无需额外包。
+> AMD 独显 + AMD/Intel 核显的笔记本更简单：`DRI_PRIME=1 %command%`，不需要额外的包。
 
-#### 10.4.2 方案 B：系统级 GPU 模式切换（需要时切，重启生效）
+#### 10.4.2 方案 B：系统级 GPU 模式切换（按需切，重启生效）
 
-PRIME offload 模式下独显仍处于待命状态，有少量空载功耗。**完全关闭独显省电**可用下面两个工具之一（二选一，不要同时装）：
+PRIME offload 模式下独显仍处于待命状态，会有少量空载功耗。**想彻底关掉独显省电**可以用下面两个工具之一（二选一，不要同时装）：
 
 **supergfxctl**（来自 asus-linux 项目，通用，社区活跃）：
 
@@ -1351,7 +1462,7 @@ sudo envycontrol -s nvidia            # 仅独显
 sudo envycontrol -q                   # 查询当前
 ```
 
-两者切换后**都必须重启**才生效（系统级换驱动加载）。日常推荐 `hybrid` 模式 + PRIME offload，电池续航在意时再切 `integrated`。
+两者切换之后**都必须重启**才能生效（系统级切换驱动加载）。日常推荐 `hybrid` 模式 + PRIME offload，电池续航在意时再切 `integrated`。
 
 ### 10.5 装完验证
 
@@ -1361,15 +1472,15 @@ glxinfo | grep "OpenGL renderer"     # 看当前在用哪块 GPU
 vulkaninfo --summary                 # 看 Vulkan 是否就绪
 ```
 
-跑分可装 `glmark2`（OpenGL）或 `vkmark`<sup>aur</sup>（Vulkan），有图形界面的小测试。
+跑分可以装 `glmark2`（OpenGL）或 `vkmark`<sup>aur</sup>（Vulkan），都有图形界面的小测试。
 
 ---
 
 ## 第十一部分：功耗管理
 
-> 台式机可以略过这一节，直接跳到第十二部分。
+> 台式机可以略过本节，直接跳第十二部分。
 >
-> 笔记本想要正常续航**必须**装一套电源管理工具。
+> 笔记本想要正常续航，**必须**装一套电源管理工具。
 
 ### 11.1 TLP（推荐，开箱即用）
 
@@ -1400,14 +1511,14 @@ sudo tlp-stat -g     # GPU
 tlp-stat -s          # 服务运行情况
 ```
 
-ThinkPad 用户额外参阅 [TLP ThinkPad 说明](https://linrunner.de/tlp/installation/arch.html#thinkpads-only)。
+ThinkPad 用户可以再看看 [TLP ThinkPad 说明](https://linrunner.de/tlp/installation/arch.html#thinkpads-only)。
 
-> ⚠️ **TLP 与 GNOME 的 `power-profiles-daemon` 互斥**，二选一。装 GNOME 时会带上 ppd，要用 TLP 先：
+> ⚠️ **TLP 跟 GNOME 的 `power-profiles-daemon` 是互斥的**，二选一。装 GNOME 时会带上 ppd，要用 TLP 就先：
 > `sudo systemctl disable --now power-profiles-daemon`
 
 ### 11.2 auto-cpufreq（备选）
 
-更现代、更自动化、与 ppd 不冲突的方案，适合不想看 TLP 一堆配置项的人：
+更现代、更自动化、且不跟 ppd 冲突的方案，适合不想看 TLP 一堆配置项的人：
 
 ```bash
 yay -S auto-cpufreq
@@ -1433,21 +1544,20 @@ sudo pacman -S s-tui                    # TUI 形式的温度 / 频率 / TDP 监
 sudo pacman -S brightnessctl            # 调亮度（Wayland 也能用）
 ```
 
-`sudo powertop --auto-tune` 可以一键应用所有省电建议，但某些设置会影响外设响应（如 USB 自动挂起、网卡省电延迟）。建议先逐项试，确认无副作用后再写进 systemd 服务里持久化。
+`sudo powertop --auto-tune` 可以一键应用所有省电建议，但某些设置会影响外设响应（比如 USB 自动挂起、网卡省电延迟）。建议先逐项试，确认没副作用后再写进 systemd 服务持久化。
 
 ### 11.5 关于休眠
 
-- **挂起到内存（suspend / S3）**：默认可用，合盖即生效
-- **休眠到磁盘（hibernate / S4）**：选配。必须有足够大的**磁盘 swap**，通常要求 swapfile 或独立 swap 分区 ≥ 物理内存，并配置 `resume`。`zram` 不能承载休眠镜像
-- **混合休眠（hybrid-sleep）**：同样需要足够大的磁盘 swap
+- **挂起到内存（suspend / S3）**：默认可用，合盖即生效。
+- **休眠到磁盘（hibernate / S4）**和**混合休眠（hybrid-sleep）**：需要一块**大于物理内存的磁盘 swap**，并配置 `resume`。`zram` 不能承载休眠镜像。
 
-本指南默认走 `zram`，所以默认不配置休眠到磁盘。确实需要 hibernate 时，优先按 7.2 增加 `/swap/swapfile` 并配置 `resume`；如果你更偏向传统布局，再用独立 swap 分区。
+本指南默认走 `zram`，所以默认不开启 hibernate。需要的话回 7.2「可选：启用休眠到磁盘」一节按步骤做。
 
 ---
 
 ## 第十二部分：日常软件选择
 
-Arch 仓库 + AUR 几乎覆盖了所有 Linux 上能跑的软件。
+Arch 仓库加上 AUR，几乎涵盖了所有能在 Linux 上跑的软件。
 
 ### 12.1 浏览器
 
@@ -1459,7 +1569,7 @@ sudo pacman -S vivaldi                        # Vivaldi
 yay -S brave-bin zen-browser-bin              # Brave / Zen Browser
 ```
 
-> 如果启用了 archlinuxcn 源，Brave / Zen 也可以用 `sudo pacman -S brave-bin zen-browser zen-browser-i18n-zh-cn`。
+> 启用了 archlinuxcn 源的话，Brave / Zen 也可以用 `sudo pacman -S brave-bin zen-browser zen-browser-i18n-zh-cn`。
 >
 > Wayland 下 Chromium 系浏览器默认仍走 X11。要原生 Wayland 加启动参数：`--enable-features=UseOzonePlatform --ozone-platform=wayland`
 
@@ -1471,7 +1581,7 @@ yay -S wechat wechat-bin                      # 微信 Linux 版，自带沙箱�
 yay -S feishu-bin                             # 飞书
 ```
 
-历史上的 wine 微信 / 第三方 QQ 客户端，在腾讯 2024 年放出 Linux 原生版后基本不需要了。
+历史上的 wine 微信 / 第三方 QQ 客户端，自从腾讯 2024 年放出 Linux 原生版后基本就用不上了。
 
 ### 12.3 办公
 
@@ -1481,7 +1591,7 @@ yay -S wps-office wps-office-mui-zh-cn ttf-wps-fonts       # WPS
 yay -S onlyoffice-bin                                      # Only Office
 ```
 
-> 如果启用了 archlinuxcn 源，也可以 `sudo pacman -S onlyoffice-bin`。
+> 启用了 archlinuxcn 源的话，也可以直接 `sudo pacman -S onlyoffice-bin`。
 
 ### 12.4 媒体播放
 
@@ -1536,7 +1646,7 @@ yay -S protonup-qt                                     # 一键安装 / 更新 P
 sudo pacman -S gamemode lib32-gamemode mangohud lib32-mangohud
 ```
 
-Steam 游戏 → 属性 → 启动选项 填 `gamemoderun mangohud %command%`，即可启用 CPU 调度优化 + 帧率叠加显示。
+Steam 游戏 → 属性 → 启动选项填 `gamemoderun mangohud %command%`，就能启用 CPU 调度优化和帧率叠加显示。
 
 ### 12.8 系统工具
 
@@ -1568,15 +1678,15 @@ yay -S nerd-fonts-meta                # 完整 Nerd Fonts
 
 ### 12.10 输入法补充：Rime 方案
 
-8.2.4 已经装好了 fcitx5 + Rime 引擎。Rime 自带的朙月 / 地球拼音功能朴素，几乎所有人都会再装一套现代化的社区方案。下面两个最流行：
+8.2.4 已经装好了 fcitx5 + Rime 引擎。Rime 自带的朙月 / 地球拼音功能比较朴素，几乎所有人都会再装一套现代化的社区方案。下面两个最流行：
 
 #### 12.10.1 雾凇拼音 rime-ice
 
-近两年 GitHub 上最火的 Rime 配置之一，主打**开箱即用** —— 词库丰富、智能纠错、英文混输、模糊音、自定义符号都已经调好，复制粘贴就能用。
+近两年 GitHub 上最火的 Rime 配置之一，主打**开箱即用** —— 词库丰富、智能纠错、英文混输、模糊音、自定义符号都已经调好，拿来就能用。
 
 ```bash
 yay -S rime-ice-git
-# 如果启用了 archlinuxcn 源，也可以直接用 pacman 安装同名包
+# 启用了 archlinuxcn 源的话，也可以直接用 pacman 安装同名包
 ```
 
 Fcitx5 用户编辑 `~/.local/share/fcitx5/rime/default.custom.yaml`，IBus 用户编辑 `~/.config/ibus/rime/default.custom.yaml`：
@@ -1591,35 +1701,23 @@ patch:
 
 #### 12.10.2 万象拼音 rime-wanxiang
 
-更"现代化"也更激进的方案：支持**云词库**（在线纠错 / 联想）、AI 同音字优化、按字频学习、丰富的模糊音和方言拼写。功能多、配置项也多，适合愿意调一调的人。
+更「现代化」也更激进的方案：自带**语法语言模型（LMDG）**做同音字消歧、可叠加各种辅助码、丰富的模糊音和方言拼写。功能多，配置项也多，适合愿意花点时间调一调的人。
 
-万象按拼写方案拆包，基础版包名形如 `rime-wanxiang-[拼写方案名]`，双拼辅助码增强版形如 `rime-wanxiang-pro-[拼写方案名]`：
+万象按拼写方案拆包，基础版形如 `rime-wanxiang-[拼写方案名]`，双拼辅助码增强版形如 `rime-wanxiang-pro-[拼写方案名]`。启用了 archlinuxcn 源后可以直接用 `pacman` 装：
 
 ```bash
-yay -Ss rime-wanxiang
-yay -S rime-wanxiang-pinyin      # 示例：全拼基础版
-# 如果启用了 archlinuxcn 源，也可以用 pacman 安装对应包
+pacman -Ss rime-wanxiang                       # 看看有哪些方案可选
+sudo pacman -S rime-wanxiang-abc               # 示例：智能 ABC 双拼基础版
+sudo pacman -S rime-wanxiang-data              # 词库/语法数据（基础版/Pro 版都需要）
 ```
 
-Fcitx5 用户编辑 `~/.local/share/fcitx5/rime/default.custom.yaml`，IBus 用户编辑 `~/.config/ibus/rime/default.custom.yaml`。基础版写：
+然后参照 [万象拼音官方文档](https://amzxyz.github.io/doc/intro) 的 Linux Fcitx5 / IBus 章节，按所选方案在 `default.custom.yaml` 里启用对应 schema（如 `wanxiang` 或 `wanxiang_pro`）。包安装路径下通常会附带示例 `default.custom.yaml`，照搬即可。
 
-```yaml
-patch:
-  __include: wanxiang_suggestion:/
-```
+> 万象的方案名、数据包名和推荐 patch 写法随版本变动较快，**以官方文档和包内 README 为准**，不要照搬别处教程里的旧配置。
 
-如果装的是双拼辅助码增强版，改成：
+万象拼音内置了一批默认快捷键，建议先去 Fcitx5 全局快捷键里把会冲突的项关掉，再重新部署。
 
-```yaml
-patch:
-  __include: wanxiang_pro_suggestion:/
-```
-
-由于万象拼音深配置了度快捷键，建议删掉所有非必要的 fcitx5 快捷键以免冲突。
-
-然后重新部署。具体应该装哪个包、语法模型和功能开关，见 [万象拼音 Release / README](https://github.com/amzxyz/rime_wanxiang/releases)。
-
-> 雾凇和万象都属于 Rime 方案配置，**不要再把两个项目手动复制到同一个 rime 用户目录里**，会冲突。用包管理器装时按包的说明启用方案即可。
+> 雾凇和万象都属于 Rime 方案配置，**不要把两个项目同时手动复制到同一个 rime 用户目录里**，会冲突。用包管理器装时按包的说明启用方案即可。
 
 #### 12.10.3 其他方案
 
@@ -1642,38 +1740,38 @@ sudo pacman -S fcitx5-pinyin-zhwiki   # 中文维基词库
 
 ## 第十三部分：日常系统管理维护
 
-Arch 的长期体验取决于维护习惯：小步更新、保留快照、定期清理、会回退。
+Arch 长期用得舒不舒服，全看维护习惯：小步更新、保留快照、定期清理、必要时回滚。
 
 ### 13.1 更新系统
 
-Arch 的基本原则：**只做完整系统更新，不做局部更新**。不要长期只升级某个包，也不要手动覆盖零散包文件。
+Arch 有一条基本原则：**只做完整系统更新，不要做局部更新**。不要长期只升级某个包，也不要手动覆盖零散的包文件。
 
 ```bash
 sudo pacman -Syu
 ```
 
-如果使用 AUR helper：
+用了 AUR helper 的话：
 
 ```bash
 yay -Syu
 ```
 
-建议：
+几条建议：
 
 - 更新前先确认网络稳定、电量足够。
-- 看到内核、显卡驱动、Mesa、systemd、桌面环境大版本更新时，更新后直接重启。
-- 更新前拍一张快照，或确保 `snap-pac` 已经自动拍快照。
-- 不要一边更新系统一边强制关机。
+- 看到内核、显卡驱动、Mesa、systemd、桌面环境的大版本更新时，更新完直接重启。
+- 更新前拍一张快照，或者确认 `snap-pac` 已经自动拍过快照。
+- 不要一边更新系统一边强行关机。
 
-很久没更新时，先看 Arch 新闻：<https://archlinux.org/news/>。需要手动干预的变更通常会写在这里。
+很久没更新的话，先看一眼 Arch 新闻：<https://archlinux.org/news/>。需要手动干预的变更通常都会写在这里。
 
 ### 13.2 查询和管理软件包
 
 常用查询：
 
 ```bash
-pacman -Qs keyword          # 搜本机已安装包
-pacman -Ss keyword          # 搜官方仓库
+pacman -Qs keyword          # 在本机已安装包中搜
+pacman -Ss keyword          # 在官方仓库里搜
 pacman -Qi package          # 看本机包信息
 pacman -Ql package          # 看包安装了哪些文件
 pacman -Qo /path/to/file    # 看某个文件属于哪个包
@@ -1687,11 +1785,11 @@ sudo pacman -Rs package     # 连同不再需要的依赖一起删
 sudo pacman -Rns package    # 连同不再需要的依赖一起删，并删除全局配置文件
 ```
 
-`-Rdd`、`--overwrite` 会绕过依赖或文件保护，新手不要照抄。遇到冲突先读报错。
+`-Rdd`、`--overwrite` 会绕过依赖或文件保护，新手别照搬。遇到冲突先读报错。
 
 ### 13.3 清理无用包
 
-列出孤儿包：曾作为依赖安装、现在不再被需要的包。
+列出孤儿包：曾经作为依赖装的、现在不再被需要的那些。
 
 ```bash
 pacman -Qdt
@@ -1703,9 +1801,9 @@ pacman -Qdt
 sudo pacman -Rns $(pacman -Qdtq)
 ```
 
-如果提示 `error: no targets specified`，说明当前没有孤儿包，正常。
+提示 `error: no targets specified` 就说明当前没有孤儿包，正常。
 
-AUR 构建残留、下载缓存也会占空间：
+AUR 构建残留和下载缓存也会占空间：
 
 ```bash
 yay -Sc
@@ -1715,7 +1813,7 @@ yay -Sc
 
 ### 13.4 清理软件包缓存
 
-pacman 默认保留旧版本包缓存，方便降级，但会占空间。
+pacman 默认保留旧版本包缓存，方便降级，但同时也占空间。
 
 先装工具：
 
@@ -1723,7 +1821,7 @@ pacman 默认保留旧版本包缓存，方便降级，但会占空间。
 sudo pacman -S pacman-contrib
 ```
 
-保留最近 3 个版本，删除更旧缓存：
+保留最近 3 个版本，删除更老的缓存：
 
 ```bash
 sudo paccache -r
@@ -1741,7 +1839,7 @@ sudo paccache -rk1
 sudo paccache -ruk0
 ```
 
-不建议直接 `sudo pacman -Scc`。缓存不是垃圾，出问题时可用于降级。
+不建议直接 `sudo pacman -Scc`。缓存不是垃圾，出问题时可以用来降级。
 
 ### 13.5 清理磁盘空间
 
@@ -1775,28 +1873,28 @@ sudo journalctl --vacuum-time=14d
 常见占空间位置：
 
 - `/var/cache/pacman/pkg`：pacman 包缓存，用 `paccache` 清。
-- `~/.cache`：用户缓存，通常可删，但先关闭相关程序。
+- `~/.cache`：用户缓存，通常可以删，但先关掉相关程序。
 - `~/.local/share/Trash`：桌面回收站。
 - Btrfs 快照目录：Snapper 通常在 `/.snapshots`，Timeshift 有自己的目录。
-- Flatpak：`flatpak uninstall --unused` 清理不用的运行时。
+- Flatpak：用 `flatpak uninstall --unused` 清理不用的运行时。
 
 ### 13.6 软件降级
 
-刚更新完某个包出问题，先看本机缓存里有没有旧版本：
+刚更新完某个包就出问题，先看本机缓存里有没有旧版本：
 
 ```bash
 ls /var/cache/pacman/pkg/package-*.pkg.tar.zst
 sudo pacman -U /var/cache/pacman/pkg/package-oldversion-x86_64.pkg.tar.zst
 ```
 
-如果缓存没有，可以安装 `downgrade`：
+缓存里没有的话，可以装 `downgrade`：
 
 ```bash
 yay -S downgrade
 sudo downgrade package
 ```
 
-降级只是临时止血。长期固定旧版本会增加依赖冲突；不要把大量包长期放进 `IgnorePkg`。
+降级只是临时止血。长期固定在旧版本会越来越容易撞依赖冲突；别把大量包长期放进 `IgnorePkg`。
 
 ### 13.7 快照维护
 
@@ -1818,30 +1916,30 @@ sudo snapper -c root create --description "before-big-change"
 sudo snapper -c root delete <编号>
 ```
 
-Timeshift 用户用 GUI 管理即可，也可以：
+Timeshift 用户用 GUI 管理就行，也可以走命令行：
 
 ```bash
 sudo timeshift --list
 sudo timeshift --delete --snapshot '快照名'
 ```
 
-快照不是越多越好。保留最近几次更新前后、关键配置完成后的快照即可。
+快照不是越多越好。保留最近几次更新前后、关键配置完成后的快照就够了。
 
 ### 13.8 备份
 
 快照和备份不是一回事：
 
 - **快照**：在同一块盘上快速回滚系统状态。适合撤销错误升级、错误配置。
-- **备份**：把重要数据复制到另一块盘、NAS、移动硬盘或云端。适合硬盘损坏、误删、整机丢失。
+- **备份**：把重要数据复制到另一块盘、NAS、移动硬盘或云端。适合应对硬盘损坏、误删、整机丢失。
 
-建议至少备份：
+至少备份这些：
 
 - `~/Documents`、`~/Pictures`、`~/Videos`、`~/Projects`
 - `~/.ssh`、`~/.gnupg`、密码管理器数据库
 - 重要配置：`~/.config` 里自己改过的部分
-- `/etc` 中手动修改过的系统配置
+- `/etc` 中手动改过的系统配置
 
-简单备份可以用 `rsync`：
+简单的备份可以用 `rsync`：
 
 ```bash
 rsync -aAXHv --info=progress2 ~/Documents /run/media/$USER/Backup/
@@ -1853,17 +1951,17 @@ rsync -aAXHv --info=progress2 ~/Documents /run/media/$USER/Backup/
 sudo pacman -S borg restic
 ```
 
-备份的最低标准：**能恢复**。定期试恢复一个小目录。
+备份的最低标准是：**能恢复**。要定期试着恢复一个小目录，验证一下。
 
 ### 13.9 服务和日志排错
 
-查看失败服务：
+查看失败的服务：
 
 ```bash
 systemctl --failed
 ```
 
-查看某个服务状态和日志：
+查看某个服务的状态和日志：
 
 ```bash
 systemctl status NetworkManager
@@ -1876,11 +1974,11 @@ journalctl -u NetworkManager -b
 journalctl -b -p warning
 ```
 
-系统出问题时，先收集日志再搜索。服务名、错误码、设备名比“黑屏了”“没网了”更有用。
+系统出问题时，先收集日志再去搜。服务名、错误码、设备名比「黑屏了」「没网了」要有用得多。
 
 ### 13.10 桌面崩了：切到 TTY
 
-图形桌面崩溃不等于系统死了。黑屏、登录循环、显卡驱动配置错时，先切 TTY。
+图形桌面崩溃不等于系统死了。黑屏、登录循环、显卡驱动配置错时，先切到 TTY。
 
 常用快捷键：
 
@@ -1890,7 +1988,7 @@ Ctrl + Alt + F4-F6  # 其他常见可用 tty
 Ctrl + Alt + F1/F2/F7  # 可能是图形会话、锁屏或显示管理器，具体取决于桌面环境
 ```
 
-部分笔记本需要同时按 `Fn`，例如 `Ctrl + Alt + Fn + F3`。如果 `F2` 是锁屏或没反应，继续试 `F3`–`F6`。
+部分笔记本要同时按 `Fn`，比如 `Ctrl + Alt + Fn + F3`。`F2` 是锁屏或没反应的话，继续试 `F3`–`F6`。
 
 进入 TTY 后，用普通用户名和密码登录。常用排错命令：
 
@@ -1902,7 +2000,7 @@ journalctl -b -u sddm
 journalctl -b -u gdm
 ```
 
-如果是刚装显卡驱动后黑屏，可以先撤销可疑配置 / 卸载可疑包 / 回滚快照：
+如果是刚装完显卡驱动后黑屏，可以先撤销可疑配置 / 卸载可疑包 / 回滚快照：
 
 ```bash
 sudo pacman -Rns package
@@ -1911,7 +2009,7 @@ sudo grub-mkconfig -o /boot/grub/grub.cfg
 sudo reboot
 ```
 
-如果只是桌面卡死，也可以重启显示管理器：
+只是桌面卡死的话，也可以直接重启显示管理器：
 
 ```bash
 sudo systemctl restart sddm
@@ -1919,11 +2017,11 @@ sudo systemctl restart sddm
 sudo systemctl restart gdm
 ```
 
-这会结束当前图形会话，未保存内容会丢。
+这会结束当前图形会话，未保存的内容会丢。
 
 ### 13.11 系统进不去：用安装环境急救
 
-如果连 TTY 都进不去，或 GRUB 之后卡住，用 Arch 安装 U 盘急救：启动临时系统，挂载硬盘里的 Arch，再 `arch-chroot /mnt` 修。
+连 TTY 都进不去，或者 GRUB 之后直接卡住，就用 Arch 安装 U 盘急救：启动临时系统，挂载硬盘里的 Arch，再 `arch-chroot /mnt` 修。
 
 启动安装 U 盘后先联网，然后识别分区：
 
@@ -1931,7 +2029,7 @@ sudo systemctl restart gdm
 lsblk -f
 ```
 
-按本指南默认 Btrfs 子卷布局挂载：
+按本指南默认的 Btrfs 子卷布局挂载：
 
 ```bash
 mount -t btrfs -o subvol=/@,compress=zstd /dev/nvmeXnYpB /mnt
@@ -1941,7 +2039,7 @@ mount -t btrfs -o subvol=/@swap,nodatacow /dev/nvmeXnYpB /mnt/swap
 mount /dev/nvmeXnYpA /mnt/boot/efi
 ```
 
-如果你用了独立 swap 分区，急救时一般不需要启用它。确认挂载无误：
+如果用了独立 swap 分区，急救时一般不需要启用它。确认挂载没问题：
 
 ```bash
 findmnt /mnt
@@ -1954,10 +2052,10 @@ findmnt /mnt/boot/efi
 arch-chroot /mnt
 ```
 
-进入 chroot 后可以做这些事：
+进入 chroot 之后可以做这些事：
 
 ```bash
-pacman -Syu                         # 修复未完成更新
+pacman -Syu                         # 修复没完成的更新
 pacman -S linux linux-firmware      # 重装内核和固件
 mkinitcpio -P                       # 重建 initramfs
 grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=ARCH
@@ -1973,20 +2071,20 @@ umount -R /mnt
 reboot
 ```
 
-挂载报错时不要格式化。先用 `lsblk -f` 核对设备名、文件系统、UUID 和子卷名；`nvmeXnYpZ` 必须换成真实分区。
+挂载报错时不要直接格式化。先用 `lsblk -f` 核对设备名、文件系统、UUID 和子卷名；`nvmeXnYpZ` 必须替换成真实分区。
 
 ---
 
 ## 第十四部分：双系统常见坑位
 
-1. **Windows 时间错乱**：Windows 默认硬件时钟当本地时间，Linux 当 UTC。按 2.1 把 Windows 也改成 UTC 是最干净的解法。
-2. **GRUB 没显示 Windows**：确认 `GRUB_DISABLE_OS_PROBER=false` 已写入；进系统后再 `grub-mkconfig -o /boot/grub/grub.cfg`。
+1. **Windows 时间错乱**：Windows 默认把硬件时钟当本地时间，Linux 当 UTC。按 2.1 把 Windows 也改成 UTC 是最干净的做法。
+2. **GRUB 没显示 Windows**：确认 `GRUB_DISABLE_OS_PROBER=false` 已经写入；进系统后再 `grub-mkconfig -o /boot/grub/grub.cfg` 一次。
 3. **Windows 大更新后 GRUB 被 Windows Boot Manager 顶掉**：开机进 BIOS，把启动顺序里的 `ARCH` 调到 `Windows Boot Manager` 之前；或者用 U 盘 chroot 进去重跑 `grub-install`。
-4. **挂载 Windows NTFS 分区只读 / 损坏**：检查 Windows 是否关闭了「快速启动」，并且每次都是「关机」而不是「休眠」。
-5. **第一次进 Windows 要 BitLocker 密钥**：说明启动链变化触发了 BitLocker。按 2.1 建议先关闭或暂停 Windows 设备加密 / BitLocker；如果已经触发，就输入恢复密钥进系统后再处理。
-6. **EFI 分区空间不够**：100 MiB 的 ESP 装 GRUB 主体已经偏紧。本指南默认把 ESP 挂到 `/boot/efi`、把内核留在 Btrfs 根上的 `/boot`，正是为了少占 ESP。仍然不够时有三种办法：扩容 ESP 到 ≥ 512 MiB；在 Arch 那块盘新建 ESP；或新建 1-2 GiB 的独立 `/boot` 分区，把内核和 initramfs 放进去。不要格式化 Windows 现有 ESP。
+4. **挂载 Windows NTFS 分区只读 / 损坏**：检查 Windows 是不是关掉了「快速启动」，并且每次都是「关机」而不是「休眠」。
+5. **第一次进 Windows 要 BitLocker 密钥**：说明启动链变化触发了 BitLocker。按 2.1 的建议先关闭或暂停 Windows 设备加密 / BitLocker；要是已经触发了，就先输入恢复密钥进系统再处理。
+6. **EFI 分区空间不够**：100 MiB 的 ESP 装 GRUB 主体已经偏紧。本指南默认把 ESP 挂到 `/boot/efi`、把内核留在 Btrfs 根分区的 `/boot`，就是为了少占 ESP。仍然不够时有三种办法：扩容 ESP 到 ≥ 512 MiB；在 Arch 那块盘新建 ESP；或者新建 1-2 GiB 的独立 `/boot` 分区，把内核和 initramfs 放进去。不要格式化 Windows 现有的 ESP。
 7. **桌面黑屏 / 登录循环**：先按 `Ctrl + Alt + F3`–`F6` 切到 TTY；部分笔记本要加 `Fn`。`F2` 有时是锁屏或图形会话，不行就继续试其他 F 键。登录后看 `journalctl -b -p warning` 和显示管理器日志。能进 TTY 通常就不用重装。
-8. **滚挂了进不去系统**：插安装 U 盘 → 进安装环境 → 按 13.11 挂载原系统 → `arch-chroot /mnt` → 该回滚回滚（Btrfs 快照）、该重建 initramfs / GRUB 就重建。**不要直接重新安装整个系统**。
+8. **滚挂了进不去系统**：插安装 U 盘 → 进安装环境 → 按 13.11 挂载原系统 → `arch-chroot /mnt` → 该回滚的回滚（Btrfs 快照）、该重建的 initramfs / GRUB 就重建。**千万不要直接重新安装整个系统**。
 
 ---
 
