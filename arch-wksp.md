@@ -16,8 +16,8 @@
   - [1.2 UEFI、BIOS、GPT、MBR 的区别](#12-uefibiosgptmbr-的区别)
   - [1.3 一个桌面系统的核心组件](#13-一个桌面系统的核心组件)
   - [1.4 DE、WM、Wayland、X11、GTK、Qt 的区别](#14-dewmwaylandx11gtkqt-的区别)
-  - [1.6 常见文件系统怎么选](#16-常见文件系统怎么选)
-  - [1.7 系统安装到底在做什么](#17-系统安装到底在做什么)
+  - [1.5 常见文件系统怎么选](#15-常见文件系统怎么选)
+  - [1.6 系统安装到底在做什么](#16-系统安装到底在做什么)
 - [第二部分：安装前的准备](#第二部分安装前的准备)
   - [2.1 Windows 侧的准备](#21-windows-侧的准备)
   - [2.2 网络环境](#22-网络环境)
@@ -223,7 +223,7 @@ ls /sys/firmware/efi/efivars
 
 一句话区分：KDE / GNOME 是桌面环境，Wayland / X11 是图形协议，Qt / GTK 是应用界面库。Qt 和 GTK 应用可以混着用，但主题、文件选择器、暗色模式、输入法这些细节有时会对不齐。新机器优先试 Wayland；遇到录屏、共享屏幕、输入法、NVIDIA 相关问题时再切回 X11 排查。
 
-### 1.6 常见文件系统怎么选
+### 1.5 常见文件系统怎么选
 
 分区表决定磁盘切成几块；文件系统决定每块分区里的数据怎么存。`/dev/nvme0n1` 是整盘，`/dev/nvme0n1p1` 是分区，Btrfs / ext4 / FAT32 这些才是文件系统。
 
@@ -258,7 +258,7 @@ mkfs.ext4 -L arch /dev/nvmeXnYpB
 - **移动硬盘 / U 盘跨平台传文件**：优先选 exFAT。
 - **想用快照回滚系统**：优先 Btrfs；ext4 没有原生快照。
 
-### 1.7 系统安装到底在做什么
+### 1.6 系统安装到底在做什么
 
 Arch 装机不是「点点安装器」就完事，而是手工把一个系统搭出来：先用 U 盘启进临时系统，再把 Arch 装到硬盘，最后给 UEFI 留一个启动入口。
 
@@ -270,9 +270,9 @@ Arch 装机不是「点点安装器」就完事，而是手工把一个系统搭
 | 2. 启动安装 U 盘           | 从 Arch ISO 进入一个临时 Linux 环境                       | 有一个能联网、能分区、能装包的救援系统                   |
 | 3. 确认 UEFI 和联网        | 检查 `/sys/firmware/efi/efivars`，连上网络                | 确认后面能写 EFI 启动项、能从镜像站下载软件包            |
 | 4. 分区和格式化            | 复用 Windows ESP，给 Arch 创建 Linux 分区并格式化为 Btrfs | 硬盘上出现能承载 Arch 文件的空间                         |
-| 5. 创建子卷并挂载到 `/mnt` | 把未来系统的根、home、swap 子卷挂到 `/mnt` 下             | `/mnt` 暂时代表“未来 Arch 系统的 `/`”                    |
+| 5. 创建子卷并挂载到 `/mnt` | 把根、home、快照、var 高变化目录等子卷挂到 `/mnt` 下      | `/mnt` 暂时代表“未来 Arch 系统的 `/`”                    |
 | 6. `pacstrap` 安装基础包   | 把 `base`、内核、固件、网络工具等下载安装到 `/mnt`        | 硬盘上有了最小 Arch 系统文件                             |
-| 7. `genfstab` 生成挂载表   | 记录每个分区 / 子卷开机后应该挂到哪里                     | 新系统知道自己的 `/`、`/home`、`/swap`、`/boot/efi` 在哪 |
+| 7. `genfstab` 生成挂载表   | 记录每个分区 / 子卷开机后应该挂到哪里                     | 新系统知道 `/`、`/home`、`/.snapshots`、`/var/*` 等挂载点 |
 | 8. `arch-chroot /mnt`      | 从 U 盘环境“切进”硬盘上的新系统                           | 后续命令改的是新系统，不是 U 盘临时系统                  |
 | 9. 配置新系统基础项        | 设置主机名、时区、locale、root 密码、微码                 | 新系统有身份、时间、语言和 CPU 微码                      |
 | 10. 安装引导器             | 把 GRUB 写入 ESP，并生成启动菜单                          | 主板 UEFI 能找到 Arch，GRUB 能启动 Arch / Windows        |
@@ -551,11 +551,45 @@ mkfs.btrfs -L arch /dev/nvmeXnYpC
 
 ### 4.5 创建 Btrfs 子卷
 
+**推荐：Snapper 布局**
+
 ```bash
-mount -t btrfs -o compress=zstd /dev/nvmeXnYpB /mnt
+mount -t btrfs -o compress=zstd:3 /dev/nvmeXnYpB /mnt
 btrfs subvolume create /mnt/@
 btrfs subvolume create /mnt/@home
-# 要用 swapfile 且想要快照，则额外再建一个子卷放 swapfile。
+btrfs subvolume create /mnt/@snapshots
+btrfs subvolume create /mnt/@home_snapshots
+btrfs subvolume create /mnt/@var_log
+btrfs subvolume create /mnt/@var_cache
+btrfs subvolume create /mnt/@var_tmp
+
+# 只有要用 swapfile 时才创建 @swap。
+# btrfs subvolume create /mnt/@swap
+btrfs subvolume list -p /mnt
+umount /mnt
+```
+
+这样分子卷是为了把“需要回滚的内容”和“变化很快、不该反复进快照的内容”分开：
+
+- `@`：系统根目录，用于系统回滚。
+- `@home`：用户数据，和系统根分开快照，避免回滚系统时误动个人文件。
+- `@snapshots`：root 的快照目录，作为顶层子卷挂到 `/.snapshots`，不能放在 `@` 里面。
+- `@home_snapshots`：home 的快照目录，作为顶层子卷挂到 `/home/.snapshots`。
+- `@var_log`、`@var_cache`、`@var_tmp`：日志、包缓存、临时文件变化频繁，单独挂载后不会被根快照反复带进去。
+- `@swap`：只有使用 swapfile 时才需要，用来避免活跃 swapfile 影响 Btrfs 快照。
+
+`compress=zstd:3` 表示使用 zstd 3 级压缩，压缩率和 CPU 开销比较均衡，适合桌面系统长期使用。
+
+**可选：Timeshift 布局**
+
+Timeshift 保持 Ubuntu 风格子卷即可：
+
+```bash
+mount -t btrfs -o compress=zstd:3 /dev/nvmeXnYpB /mnt
+btrfs subvolume create /mnt/@
+btrfs subvolume create /mnt/@home
+
+# 只有要用 swapfile 时才创建 @swap。
 # btrfs subvolume create /mnt/@swap
 btrfs subvolume list -p /mnt
 umount /mnt
@@ -563,17 +597,26 @@ umount /mnt
 
 如果创建了独立 `/boot` 分区，Btrfs 根分区可能是 `/dev/nvmeXnYpC`，这里同样把 `/dev/nvmeXnYpB` 改成真实的 Btrfs 根分区。
 
-> 如果用 timeshift，保持 `@` 和 `@home` 的命名。选 snapper 则可以更灵活。如果用 swapfile，`@swap` 用来单独挂载 swapfile，避免活跃 swapfile 卡住根子卷快照。
-
 ### 4.6 挂载（顺序重要，从根开始）
 
 ```bash
 # 挂根
-mount -t btrfs -o subvol=/@,compress=zstd /dev/nvmeXnYpB /mnt
+mount -t btrfs -o subvol=/@,compress=zstd:3 /dev/nvmeXnYpB /mnt
 
 # 挂 home
 mkdir /mnt/home
-mount -t btrfs -o subvol=/@home,compress=zstd /dev/nvmeXnYpB /mnt/home
+mount -t btrfs -o subvol=/@home,compress=zstd:3 /dev/nvmeXnYpB /mnt/home
+
+# Snapper 布局：挂 root / home 各自的快照顶层子卷
+mkdir -p /mnt/.snapshots /mnt/home/.snapshots
+mount -t btrfs -o subvol=/@snapshots,compress=zstd:3 /dev/nvmeXnYpB /mnt/.snapshots
+mount -t btrfs -o subvol=/@home_snapshots,compress=zstd:3 /dev/nvmeXnYpB /mnt/home/.snapshots
+
+# Snapper 布局：挂 var 里的高变化目录
+mkdir -p /mnt/var/log /mnt/var/cache /mnt/var/tmp
+mount -t btrfs -o subvol=/@var_log,compress=zstd:3 /dev/nvmeXnYpB /mnt/var/log
+mount -t btrfs -o subvol=/@var_cache,compress=zstd:3 /dev/nvmeXnYpB /mnt/var/cache
+mount -t btrfs -o subvol=/@var_tmp,compress=zstd:3 /dev/nvmeXnYpB /mnt/var/tmp
 
 # 挂 swapfile 专用子卷，如果用 swapfile
 # mkdir /mnt/swap
@@ -583,6 +626,8 @@ mount -t btrfs -o subvol=/@home,compress=zstd /dev/nvmeXnYpB /mnt/home
 mkdir -p /mnt/boot/efi
 mount /dev/nvmeXnYpA /mnt/boot/efi
 ```
+
+如果选 Timeshift 布局，跳过 `@snapshots`、`@home_snapshots`、`@var_log`、`@var_cache`、`@var_tmp` 这些挂载，只挂 `/`、`/home` 和 `/boot/efi`。`@swap` 只有创建 swapfile 时才挂。
 
 分区编号不同的话，按 `lsblk -f` 实际看到的替换。
 
@@ -1206,16 +1251,36 @@ sudo sed -i -E 's/(subvolid=[0-9]+,)|(,subvolid=[0-9]+)//g' /etc/fstab
 
 ```bash
 sudo pacman -S snapper snap-pac
+
+# root 快照：使用顶层 @snapshots
+sudo umount /.snapshots
+sudo rmdir /.snapshots
 sudo snapper -c root create-config /
+sudo btrfs subvolume delete /.snapshots
+sudo mkdir /.snapshots
+sudo mount /.snapshots
+sudo chmod 750 /.snapshots
+
+# home 快照：使用顶层 @home_snapshots
+sudo umount /home/.snapshots
+sudo rmdir /home/.snapshots
+sudo snapper -c home create-config /home
+sudo btrfs subvolume delete /home/.snapshots
+sudo mkdir /home/.snapshots
+sudo mount /home/.snapshots
+sudo chmod 750 /home/.snapshots
 ```
 
 - `snapper`：快照管理本体
 - `snap-pac`：每次 `pacman` 安装 / 升级 / 删除包前后自动创建快照
 
+前面已经创建并在 `/etc/fstab` 里记录了顶层子卷 `@snapshots` 和 `@home_snapshots`。这里先让 Snapper 生成配置，再删掉它临时创建的嵌套 `.snapshots` 子卷，最后把顶层快照子卷挂回来。这样 root 和 home 的快照彼此独立，根子卷 `@` 回滚时也不会把快照目录本身一起回滚。
+
 编辑配置：
 
 ```bash
 sudo vim /etc/snapper/configs/root
+sudo vim /etc/snapper/configs/home
 ```
 
 建议先改这几项，避免快照无限堆积：
@@ -1241,7 +1306,9 @@ sudo systemctl enable --now snapper-timeline.timer snapper-cleanup.timer
 
 ```bash
 sudo snapper -c root create --description "desktop-installed-before-graphics-driver"
+sudo snapper -c home create --description "desktop-installed-before-graphics-driver"
 sudo snapper -c root list
+sudo snapper -c home list
 ```
 
 ### 9.3 可选方案：Timeshift
@@ -1271,7 +1338,9 @@ sudo systemctl enable --now cronie       # Timeshift 用 cron 跑定时快照
 
 ```bash
 sudo snapper -c root create --description "before-risky-change"
+sudo snapper -c home create --description "before-risky-change"
 sudo snapper -c root list
+sudo snapper -c home list
 ```
 
 用 Timeshift 的话，GUI → 点 **Create** → 描述填「桌面装完、装显卡驱动前」之类 → 等几秒搞定。
@@ -1290,7 +1359,7 @@ sudo pacman -S grub-btrfs inotify-tools
 sudo systemctl enable --now grub-btrfsd.service
 ```
 
-用 Snapper 的话，`grub-btrfsd` 默认监视 `/.snapshots`，通常不用改。之后每次创建快照，`grub-btrfsd` 会自动跑 `grub-mkconfig`，把快照塞进 GRUB 启动菜单。
+用 Snapper 的话，`grub-btrfsd` 默认监视 `/.snapshots`，通常不用改。之后每次创建 root 快照，`grub-btrfsd` 会自动跑 `grub-mkconfig`，把 root 快照塞进 GRUB 启动菜单。home 快照用于恢复用户文件，不会作为可启动系统出现在 GRUB 里。
 
 用 Timeshift 的话，需要改成监视 Timeshift：
 
@@ -1317,7 +1386,7 @@ sudo systemctl restart grub-btrfsd.service
 
 **还能进桌面**：
 
-- Snapper：`sudo snapper -c root list` 找到编号，再用 `sudo snapper -c root undochange <旧编号>..<新编号>` 回退文件级变更；如果需要完整根回滚，建议从安装盘 chroot 进去再处理
+- Snapper：`sudo snapper -c root list` 或 `sudo snapper -c home list` 找编号，再用 `sudo snapper -c <配置名> undochange <旧编号>..<新编号>` 回退文件级变更；完整根回滚建议从安装盘 chroot 进去处理
 - Timeshift：打开 Timeshift → 选目标快照 → Restore → 重启
 
 **进不去桌面 / 黑屏**：
@@ -1330,7 +1399,7 @@ sudo systemctl restart grub-btrfsd.service
    sudo timeshift --restore --snapshot '2026-05-19_22-00-01' # 例子
    ```
    或者在 Timeshift GUI 里点 Restore。
-4. 用 Snapper 的话，优先从安装 U 盘进安装环境，按第四部分挂载根分区后 `arch-chroot /mnt`，再根据 `sudo snapper -c root list` 的编号回滚
+4. 用 Snapper 的话，优先从安装 U 盘进安装环境，按第四部分挂载根分区后 `arch-chroot /mnt`，再根据 `sudo snapper -c root list` 或 `sudo snapper -c home list` 的编号回滚
 5. 重启
 
 > 进阶：装上 `grub-btrfs-overlayfs` initramfs hook 之后，只读快照启动时所有写操作会自动重定向到内存（overlayfs），用起来像 live-cd，不会污染快照本身。
@@ -1875,7 +1944,7 @@ sudo journalctl --vacuum-time=14d
 - `/var/cache/pacman/pkg`：pacman 包缓存，用 `paccache` 清。
 - `~/.cache`：用户缓存，通常可以删，但先关掉相关程序。
 - `~/.local/share/Trash`：桌面回收站。
-- Btrfs 快照目录：Snapper 通常在 `/.snapshots`，Timeshift 有自己的目录。
+- Btrfs 快照目录：Snapper 在 `/.snapshots` 和 `/home/.snapshots`，Timeshift 有自己的目录。
 - Flatpak：用 `flatpak uninstall --unused` 清理不用的运行时。
 
 ### 13.6 软件降级
@@ -1902,18 +1971,21 @@ Snapper 查看快照：
 
 ```bash
 sudo snapper -c root list
+sudo snapper -c home list
 ```
 
 手动创建快照：
 
 ```bash
 sudo snapper -c root create --description "before-big-change"
+sudo snapper -c home create --description "before-big-change"
 ```
 
 删除指定快照：
 
 ```bash
 sudo snapper -c root delete <编号>
+sudo snapper -c home delete <编号>
 ```
 
 Timeshift 用户用 GUI 管理就行，也可以走命令行：
@@ -2029,15 +2101,24 @@ sudo systemctl restart gdm
 lsblk -f
 ```
 
-按本指南默认的 Btrfs 子卷布局挂载：
+按本指南推荐的 Snapper 子卷布局挂载：
 
 ```bash
-mount -t btrfs -o subvol=/@,compress=zstd /dev/nvmeXnYpB /mnt
-mkdir -p /mnt/home /mnt/swap /mnt/boot/efi
-mount -t btrfs -o subvol=/@home,compress=zstd /dev/nvmeXnYpB /mnt/home
-mount -t btrfs -o subvol=/@swap,nodatacow /dev/nvmeXnYpB /mnt/swap
+mount -t btrfs -o subvol=/@,compress=zstd:3 /dev/nvmeXnYpB /mnt
+mkdir -p /mnt/home /mnt/.snapshots /mnt/var/log /mnt/var/cache /mnt/var/tmp /mnt/swap /mnt/boot/efi
+mount -t btrfs -o subvol=/@home,compress=zstd:3 /dev/nvmeXnYpB /mnt/home
+mkdir -p /mnt/home/.snapshots
+mount -t btrfs -o subvol=/@snapshots,compress=zstd:3 /dev/nvmeXnYpB /mnt/.snapshots
+mount -t btrfs -o subvol=/@home_snapshots,compress=zstd:3 /dev/nvmeXnYpB /mnt/home/.snapshots
+mount -t btrfs -o subvol=/@var_log,compress=zstd:3 /dev/nvmeXnYpB /mnt/var/log
+mount -t btrfs -o subvol=/@var_cache,compress=zstd:3 /dev/nvmeXnYpB /mnt/var/cache
+mount -t btrfs -o subvol=/@var_tmp,compress=zstd:3 /dev/nvmeXnYpB /mnt/var/tmp
+# 如果用了 swapfile，再挂 @swap
+# mount -t btrfs -o subvol=/@swap,nodatacow /dev/nvmeXnYpB /mnt/swap
 mount /dev/nvmeXnYpA /mnt/boot/efi
 ```
+
+如果装的是 Timeshift 布局，只挂 `@`、`@home` 和 ESP；如果用了 swapfile，再额外挂 `@swap`。
 
 如果用了独立 swap 分区，急救时一般不需要启用它。确认挂载没问题：
 
