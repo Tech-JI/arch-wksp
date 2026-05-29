@@ -554,7 +554,7 @@ mkfs.btrfs -L arch /dev/nvmeXnYpC
 **推荐：Snapper 布局**
 
 ```bash
-mount -t btrfs -o compress=zstd:3 /dev/nvmeXnYpB /mnt
+mount -t btrfs -o compress=zstd /dev/nvmeXnYpB /mnt
 btrfs subvolume create /mnt/@
 btrfs subvolume create /mnt/@home
 btrfs subvolume create /mnt/@snapshots
@@ -578,14 +578,14 @@ umount /mnt
 - `@var_log`、`@var_cache`、`@var_tmp`：日志、包缓存、临时文件变化频繁，单独挂载后不会被根快照反复带进去。
 - `@swap`：只有使用 swapfile 时才需要，用来避免活跃 swapfile 影响 Btrfs 快照。
 
-`compress=zstd:3` 表示使用 zstd 3 级压缩，压缩率和 CPU 开销比较均衡，适合桌面系统长期使用。
+`compress=zstd` 表示启用 zstd 透明压缩；不写等级时默认就是 `zstd:3`，压缩率和 CPU 开销比较均衡，适合桌面系统长期使用。通常没必要把等级调高，空间收益有限，CPU 开销会变大。
 
 **可选：Timeshift 布局**
 
 Timeshift 保持 Ubuntu 风格子卷即可：
 
 ```bash
-mount -t btrfs -o compress=zstd:3 /dev/nvmeXnYpB /mnt
+mount -t btrfs -o compress=zstd /dev/nvmeXnYpB /mnt
 btrfs subvolume create /mnt/@
 btrfs subvolume create /mnt/@home
 
@@ -601,22 +601,22 @@ umount /mnt
 
 ```bash
 # 挂根
-mount -t btrfs -o subvol=/@,compress=zstd:3 /dev/nvmeXnYpB /mnt
+mount -t btrfs -o subvol=/@,compress=zstd /dev/nvmeXnYpB /mnt
 
 # 挂 home
 mkdir /mnt/home
-mount -t btrfs -o subvol=/@home,compress=zstd:3 /dev/nvmeXnYpB /mnt/home
+mount -t btrfs -o subvol=/@home,compress=zstd /dev/nvmeXnYpB /mnt/home
 
 # Snapper 布局：挂 root / home 各自的快照顶层子卷
 mkdir -p /mnt/.snapshots /mnt/home/.snapshots
-mount -t btrfs -o subvol=/@snapshots,compress=zstd:3 /dev/nvmeXnYpB /mnt/.snapshots
-mount -t btrfs -o subvol=/@home_snapshots,compress=zstd:3 /dev/nvmeXnYpB /mnt/home/.snapshots
+mount -t btrfs -o subvol=/@snapshots,compress=zstd /dev/nvmeXnYpB /mnt/.snapshots
+mount -t btrfs -o subvol=/@home_snapshots,compress=zstd /dev/nvmeXnYpB /mnt/home/.snapshots
 
 # Snapper 布局：挂 var 里的高变化目录
 mkdir -p /mnt/var/log /mnt/var/cache /mnt/var/tmp
-mount -t btrfs -o subvol=/@var_log,compress=zstd:3 /dev/nvmeXnYpB /mnt/var/log
-mount -t btrfs -o subvol=/@var_cache,compress=zstd:3 /dev/nvmeXnYpB /mnt/var/cache
-mount -t btrfs -o subvol=/@var_tmp,compress=zstd:3 /dev/nvmeXnYpB /mnt/var/tmp
+mount -t btrfs -o subvol=/@var_log,compress=zstd /dev/nvmeXnYpB /mnt/var/log
+mount -t btrfs -o subvol=/@var_cache,compress=zstd /dev/nvmeXnYpB /mnt/var/cache
+mount -t btrfs -o subvol=/@var_tmp,compress=zstd /dev/nvmeXnYpB /mnt/var/tmp
 
 # 挂 swapfile 专用子卷，如果用 swapfile
 # mkdir /mnt/swap
@@ -871,7 +871,19 @@ systemctl start systemd-zram-setup@zram0.service
 swapon --show
 ```
 
-`zram-size` 表示最多用一半内存。内存小可以调大点，内存很大其实没必要给太多。
+`zram-size` 是 zram 设备的最大容量，不是开机后立刻占掉这么多物理内存；真正占用取决于实际换出量和压缩率。桌面日常可以按物理内存大小这样选：
+
+| 物理内存 | 推荐 `zram-size` | 配置写法示例 | 说明 |
+| -------- | ---------------- | ------------ | ---- |
+| 4G       | 4G 或 `ram`      | `zram-size = ram` | 内存很紧张，给足一点能减少卡死概率，但别指望替代加内存 |
+| 8G       | 4G 到 8G         | `zram-size = ram / 2` 或 `zram-size = ram` | 普通轻办公用一半；浏览器标签多、IDE 多就给到等于内存 |
+| 16G      | 8G              | `zram-size = ram / 2` | 最通用的桌面 / 笔记本选择 |
+| 32G      | 8G，重负载可到 16G | `zram-size = ram / 4` | 日常没有必要给 16G；只有长期跑虚拟机、容器、大编译、大型 IDE 时再考虑 `ram / 2` |
+| 64G 及以上 | 8G 到 16G      | `zram-size = 16G` | 内存很大时没必要按比例继续放大，固定上限更清楚 |
+
+拿不准就用上面的默认值 `zram-size = ram / 2`；32G 内存机器更建议先用 `ram / 4`，也就是 8G。只有机器经常在内存压力下卡死、或者 `swapon --show` 里 zram 经常接近用满，才把 zram 调大一档；如果 zram 长期几乎不用，调小也可以。
+
+zram 不是越大越好。设得太大时，系统可能把更多冷数据留在压缩内存里，换来额外 CPU 压缩 / 解压开销；内存真的不够时，也可能拖慢 OOM 触发，让机器长时间卡顿而不是尽快杀掉占内存的进程。zram 只解决内存压力下的临时换出，不支持休眠。
 
 **可选：swapfile**
 
@@ -2104,15 +2116,15 @@ lsblk -f
 按本指南推荐的 Snapper 子卷布局挂载：
 
 ```bash
-mount -t btrfs -o subvol=/@,compress=zstd:3 /dev/nvmeXnYpB /mnt
+mount -t btrfs -o subvol=/@,compress=zstd /dev/nvmeXnYpB /mnt
 mkdir -p /mnt/home /mnt/.snapshots /mnt/var/log /mnt/var/cache /mnt/var/tmp /mnt/swap /mnt/boot/efi
-mount -t btrfs -o subvol=/@home,compress=zstd:3 /dev/nvmeXnYpB /mnt/home
+mount -t btrfs -o subvol=/@home,compress=zstd /dev/nvmeXnYpB /mnt/home
 mkdir -p /mnt/home/.snapshots
-mount -t btrfs -o subvol=/@snapshots,compress=zstd:3 /dev/nvmeXnYpB /mnt/.snapshots
-mount -t btrfs -o subvol=/@home_snapshots,compress=zstd:3 /dev/nvmeXnYpB /mnt/home/.snapshots
-mount -t btrfs -o subvol=/@var_log,compress=zstd:3 /dev/nvmeXnYpB /mnt/var/log
-mount -t btrfs -o subvol=/@var_cache,compress=zstd:3 /dev/nvmeXnYpB /mnt/var/cache
-mount -t btrfs -o subvol=/@var_tmp,compress=zstd:3 /dev/nvmeXnYpB /mnt/var/tmp
+mount -t btrfs -o subvol=/@snapshots,compress=zstd /dev/nvmeXnYpB /mnt/.snapshots
+mount -t btrfs -o subvol=/@home_snapshots,compress=zstd /dev/nvmeXnYpB /mnt/home/.snapshots
+mount -t btrfs -o subvol=/@var_log,compress=zstd /dev/nvmeXnYpB /mnt/var/log
+mount -t btrfs -o subvol=/@var_cache,compress=zstd /dev/nvmeXnYpB /mnt/var/cache
+mount -t btrfs -o subvol=/@var_tmp,compress=zstd /dev/nvmeXnYpB /mnt/var/tmp
 # 如果用了 swapfile，再挂 @swap
 # mount -t btrfs -o subvol=/@swap,nodatacow /dev/nvmeXnYpB /mnt/swap
 mount /dev/nvmeXnYpA /mnt/boot/efi
@@ -2161,11 +2173,72 @@ reboot
 1. **Windows 时间错乱**：Windows 默认把硬件时钟当本地时间，Linux 当 UTC。按 2.1 把 Windows 也改成 UTC 是最干净的做法。
 2. **GRUB 没显示 Windows**：确认 `GRUB_DISABLE_OS_PROBER=false` 已经写入；进系统后再 `grub-mkconfig -o /boot/grub/grub.cfg` 一次。
 3. **Windows 大更新后 GRUB 被 Windows Boot Manager 顶掉**：开机进 BIOS，把启动顺序里的 `ARCH` 调到 `Windows Boot Manager` 之前；或者用 U 盘 chroot 进去重跑 `grub-install`。
-4. **挂载 Windows NTFS 分区只读 / 损坏**：检查 Windows 是不是关掉了「快速启动」，并且每次都是「关机」而不是「休眠」。
-5. **第一次进 Windows 要 BitLocker 密钥**：说明启动链变化触发了 BitLocker。按 2.1 的建议先关闭或暂停 Windows 设备加密 / BitLocker；要是已经触发了，就先输入恢复密钥进系统再处理。
-6. **EFI 分区空间不够**：100 MiB 的 ESP 装 GRUB 主体已经偏紧。本指南默认把 ESP 挂到 `/boot/efi`、把内核留在 Btrfs 根分区的 `/boot`，就是为了少占 ESP。仍然不够时有三种办法：扩容 ESP 到 ≥ 512 MiB；在 Arch 那块盘新建 ESP；或者新建 1-2 GiB 的独立 `/boot` 分区，把内核和 initramfs 放进去。不要格式化 Windows 现有的 ESP。
-7. **桌面黑屏 / 登录循环**：先按 `Ctrl + Alt + F3`–`F6` 切到 TTY；部分笔记本要加 `Fn`。`F2` 有时是锁屏或图形会话，不行就继续试其他 F 键。登录后看 `journalctl -b -p warning` 和显示管理器日志。能进 TTY 通常就不用重装。
-8. **滚挂了进不去系统**：插安装 U 盘 → 进安装环境 → 按 13.11 挂载原系统 → `arch-chroot /mnt` → 该回滚的回滚（Btrfs 快照）、该重建的 initramfs / GRUB 就重建。**千万不要直接重新安装整个系统**。
+4. **无法挂载 Windows NTFS 分区 / 只能只读挂载**：最常见原因是 Windows 没有真正关机，而是处于快速启动、休眠或 BitLocker 锁定状态。先不要在 Linux 里强行写入，更不要格式化。
+
+   先确认分区和错误信息：
+
+   ```bash
+   lsblk -f
+   sudo mkdir -p /mnt/windows
+   sudo mount -t ntfs3 /dev/nvmeXnYpZ /mnt/windows
+   ```
+
+   `ntfs3` 是内核自带 NTFS 驱动；如果你更想用 `ntfs-3g`，先确认已经安装 `ntfs-3g` 包，再把命令里的 `ntfs3` 换成 `ntfs-3g`。
+
+   如果提示 `Windows is hibernated`、`unsafe state`、`dirty bit`、`Operation not permitted` 之类，回到 Windows 做这几件事：
+
+   - 关闭「快速启动」：控制面板 → 电源选项 → 选择电源按钮的功能 → 更改当前不可用的设置 → 取消勾选「启用快速启动」。
+   - 关闭休眠，并完整关机：
+
+     ```powershell
+     powercfg /h off
+     shutdown /s /t 0
+     ```
+
+   - 如果分区开了 BitLocker，先在 Windows 里解锁、暂停或关闭 BitLocker；未解锁的 BitLocker 分区不能当普通 NTFS 直接挂载。
+   - 如果 Windows 提示磁盘需要修复，先在 Windows 管理员终端里跑：
+
+     ```powershell
+     chkdsk C: /f
+     ```
+
+     数据盘就把 `C:` 换成对应盘符。修完后再完整关机。
+
+   如果只是临时从 Windows 分区拷文件，不需要写入，可以只读挂载：
+
+   ```bash
+   sudo mount -t ntfs3 -o ro /dev/nvmeXnYpZ /mnt/windows
+   ```
+
+   Linux 侧的 `ntfsfix` 只能清一点 NTFS 状态、触发 Windows 下次检查，不能替代 `chkdsk`。确实要用也只作为临时手段：
+
+   ```bash
+   sudo ntfsfix /dev/nvmeXnYpZ
+   ```
+
+   修 Windows 系统盘优先回 Windows 处理；Linux 里强行 `remove_hiberfile` 会丢掉 Windows 休眠状态，除非你明确知道自己在放弃那次休眠会话，否则不建议用。
+
+5. **Windows 里怎么看 Linux 分区**：Windows 磁盘管理只能看到 Linux 分区存在，通常会显示成「未知分区」「健康」或没有盘符；它不能原生读取 Btrfs / ext4，更不能理解 Btrfs 子卷。看到提示「需要格式化」「初始化磁盘」时一律点取消，别给 Linux 分区分配盘符，也别删除。
+
+   只想确认分区位置，可以在 Windows 里用：
+
+   - 磁盘管理：右键开始菜单 → 磁盘管理，看容量、分区顺序和 EFI 分区。
+   - DiskGenius 之类分区工具：只用来查看分区表、容量、文件系统类型，不要随手点修复、格式化、调整大小。
+
+   想从 Windows 访问 Linux 里的文件，可以安装第三方 Btrfs / ext4 驱动或文件系统工具。建议把它当成**临时查看 / 只读拷贝**手段，不要长期用 Windows 直接写 Linux 根分区；写入驱动一旦出问题，可能绕过 Linux 权限、破坏元数据，或者影响 Btrfs 子卷和快照。
+
+   更稳的做法是：
+
+   - 重启进 Arch 后，把文件复制到 Windows 的 NTFS 数据盘、exFAT U 盘、移动硬盘或 NAS。
+   - 准备一个专门的共享数据分区，格式用 exFAT 或 NTFS，不要直接拿 Linux 根分区当共享盘。
+   - 系统进不去时，用 Arch 安装 U 盘按 13.11 挂载 Linux 分区，再把文件拷到外置盘。
+
+   如果根分区按本指南用了 Btrfs，Windows 侧最多把它当作「能识别位置、必要时只读取文件」的分区看待；真正读写 Linux 分区，优先回 Linux 或安装 U 盘环境处理。
+
+6. **第一次进 Windows 要 BitLocker 密钥**：说明启动链变化触发了 BitLocker。按 2.1 的建议先关闭或暂停 Windows 设备加密 / BitLocker；要是已经触发了，就先输入恢复密钥进系统再处理。
+7. **EFI 分区空间不够**：100 MiB 的 ESP 装 GRUB 主体已经偏紧。本指南默认把 ESP 挂到 `/boot/efi`、把内核留在 Btrfs 根分区的 `/boot`，就是为了少占 ESP。仍然不够时有三种办法：扩容 ESP 到 ≥ 512 MiB；在 Arch 那块盘新建 ESP；或者新建 1-2 GiB 的独立 `/boot` 分区，把内核和 initramfs 放进去。不要格式化 Windows 现有的 ESP。
+8. **桌面黑屏 / 登录循环**：先按 `Ctrl + Alt + F3`–`F6` 切到 TTY；部分笔记本要加 `Fn`。`F2` 有时是锁屏或图形会话，不行就继续试其他 F 键。登录后看 `journalctl -b -p warning` 和显示管理器日志。能进 TTY 通常就不用重装。
+9. **滚挂了进不去系统**：插安装 U 盘 → 进安装环境 → 按 13.11 挂载原系统 → `arch-chroot /mnt` → 该回滚的回滚（Btrfs 快照）、该重建的 initramfs / GRUB 就重建。**千万不要直接重新安装整个系统**。
 
 ---
 
