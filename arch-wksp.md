@@ -81,8 +81,8 @@
   - [10.4 双显卡笔记本（Intel / AMD 核显 + NVIDIA 独显）](#104-双显卡笔记本intel--amd-核显--nvidia-独显)
   - [10.5 装完验证](#105-装完验证)
 - [第十一部分：功耗管理](#第十一部分功耗管理)
-  - [11.1 power-profiles-daemon（简单方案）](#111-power-profiles-daemon简单方案)
-  - [11.2 TLP（可细调方案）](#112-tlp可细调方案)
+  - [11.1 power-profiles-daemon（默认方案）](#111-power-profiles-daemon默认方案)
+  - [11.2 TLP（可选细调方案）](#112-tlp可选细调方案)
   - [11.3 auto-cpufreq（备选）](#113-auto-cpufreq备选)
   - [11.4 thermald（Intel 推荐叠加）](#114-thermaldintel-推荐叠加)
   - [11.5 其他实用小工具](#115-其他实用小工具)
@@ -111,7 +111,8 @@
   - [13.10 桌面崩了：切到 TTY](#1310-桌面崩了切到-tty)
   - [13.11 系统进不去：用安装环境急救](#1311-系统进不去用安装环境急救)
 - [第十四部分：双系统常见坑位](#第十四部分双系统常见坑位)
-- [第十五部分：参考资料](#第十五部分参考资料)
+- [第十五部分：软件包链接索引](#第十五部分软件包链接索引)
+- [第十六部分：参考资料](#第十六部分参考资料)
 
 ---
 
@@ -1767,11 +1768,11 @@ sudo pacman -S opencl-mesa lib32-opencl-mesa
 
 > 台式机可以略过本节，直接跳第十二部分。
 >
-> 笔记本想要正常续航，**至少**装一套电源管理工具。简单优先选 `power-profiles-daemon`；想细调电池、阈值、无线省电再用 TLP。几套电源管理工具不要叠着开。
+> 笔记本想要正常续航，**至少**装一套电源管理工具。本指南默认用 `power-profiles-daemon`；只有想细调电池、阈值、无线省电时再换 TLP。几套电源管理工具不要叠着开。
 
-### 11.1 power-profiles-daemon（简单方案）
+### 11.1 power-profiles-daemon（默认方案）
 
-`power-profiles-daemon` 提供 Performance / Balanced / Power Saver 三档，KDE、GNOME 都能在系统设置里直接切换。对多数新笔记本来说，这个方案最省心。
+`power-profiles-daemon` 提供 Performance / Balanced / Power Saver 三档，KDE、GNOME 都能在系统设置里直接切换。对多数新笔记本来说，这个方案最省心，也是本指南默认推荐。
 
 ```bash
 sudo pacman -S power-profiles-daemon
@@ -1790,9 +1791,9 @@ powerprofilesctl
 sudo systemctl disable --now power-profiles-daemon
 ```
 
-### 11.2 TLP（可细调方案）
+### 11.2 TLP（可选细调方案）
 
-[TLP](https://linrunner.de/tlp/) 是社区最成熟的电源管理工具，默认配置就够用：
+[TLP](https://linrunner.de/tlp/) 是社区最成熟的电源管理工具，适合需要细调电池阈值、CPU 策略、无线省电、ThinkPad 电池维护的人。普通用户先用上一节的 `power-profiles-daemon` 即可。
 
 ```bash
 sudo pacman -S tlp tlp-rdw
@@ -1823,6 +1824,16 @@ ThinkPad 用户可以再看看 [TLP ThinkPad 说明](https://linrunner.de/tlp/in
 
 > ⚠️ **TLP 跟 GNOME 的 `power-profiles-daemon` 是互斥的**，二选一。装 GNOME 时会带上 ppd，要用 TLP 就先：
 > `sudo systemctl disable --now power-profiles-daemon`
+
+可选：如果你想用 TLP 管电池阈值和 ThinkPad 细项，同时又想保留 KDE / GNOME / COSMIC 里的“性能 / 均衡 / 省电”电源模式入口，可以装 `tlp-pd`：
+
+```bash
+sudo pacman -S tlp-pd
+sudo systemctl enable --now tlp-pd
+powerprofilesctl
+```
+
+`tlp-pd` 不是 USB-C Power Delivery，而是 TLP 的 power-profiles-daemon 兼容层：它提供桌面环境会调用的电源档位 D-Bus 接口，再由 TLP 执行实际策略。装它时不要同时启用真正的 `power-profiles-daemon`。
 
 ### 11.3 auto-cpufreq（备选）
 
@@ -2496,7 +2507,79 @@ reboot
 
 ---
 
-## 第十五部分：参考资料
+## 第十五部分：软件包链接索引
+
+命令块里的包名保持纯文本，方便直接复制执行。这里集中放链接：官方仓库包指向 Arch Packages 搜索，AUR 包指向 AUR 页面；启用 archlinuxcn 后可直接 `pacman -S` 的包，也可能同时在 AUR 有页面。
+
+**基础系统与引导**
+
+- [`base`](https://archlinux.org/packages/?q=base)、[`base-devel`](https://archlinux.org/packages/?q=base-devel)、[`linux`](https://archlinux.org/packages/?q=linux)、[`linux-firmware`](https://archlinux.org/packages/?q=linux-firmware)、[`btrfs-progs`](https://archlinux.org/packages/?q=btrfs-progs)
+- [`networkmanager`](https://archlinux.org/packages/?q=networkmanager)、[`vim`](https://archlinux.org/packages/?q=vim)、[`sudo`](https://archlinux.org/packages/?q=sudo)、[`zsh`](https://archlinux.org/packages/?q=zsh)、[`zsh-completions`](https://archlinux.org/packages/?q=zsh-completions)
+- [`linux-zen`](https://archlinux.org/packages/?q=linux-zen)、[`linux-zen-headers`](https://archlinux.org/packages/?q=linux-zen-headers)、[`linux-lts`](https://archlinux.org/packages/?q=linux-lts)、[`linux-lts-headers`](https://archlinux.org/packages/?q=linux-lts-headers)、[`linux-hardened`](https://archlinux.org/packages/?q=linux-hardened)、[`linux-hardened-headers`](https://archlinux.org/packages/?q=linux-hardened-headers)
+- [`intel-ucode`](https://archlinux.org/packages/?q=intel-ucode)、[`amd-ucode`](https://archlinux.org/packages/?q=amd-ucode)、[`grub`](https://archlinux.org/packages/?q=grub)、[`efibootmgr`](https://archlinux.org/packages/?q=efibootmgr)、[`os-prober`](https://archlinux.org/packages/?q=os-prober)
+- [`reflector`](https://archlinux.org/packages/?q=reflector)、[`archlinux-keyring`](https://archlinux.org/packages/?q=archlinux-keyring)、[`archlinuxcn-keyring`](https://github.com/archlinuxcn/repo/tree/master/archlinuxcn/archlinuxcn-keyring)、[`yay`](https://aur.archlinux.org/packages/yay)、[`paru`](https://aur.archlinux.org/packages/paru)
+
+**文件系统、快照与维护**
+
+- [`zram-generator`](https://archlinux.org/packages/?q=zram-generator)、[`snapper`](https://archlinux.org/packages/?q=snapper)、[`snap-pac`](https://archlinux.org/packages/?q=snap-pac)、[`btrfs-assistant`](https://archlinux.org/packages/?q=btrfs-assistant)、[`timeshift`](https://archlinux.org/packages/?q=timeshift)
+- [`grub-btrfs`](https://archlinux.org/packages/?q=grub-btrfs)、[`inotify-tools`](https://archlinux.org/packages/?q=inotify-tools)、[`pacman-contrib`](https://archlinux.org/packages/?q=pacman-contrib)、[`downgrade`](https://archlinux.org/packages/?q=downgrade)、[`borg`](https://archlinux.org/packages/?q=borg)、[`restic`](https://archlinux.org/packages/?q=restic)
+- [`fastfetch`](https://archlinux.org/packages/?q=fastfetch)、[`gdu`](https://archlinux.org/packages/?q=gdu)、[`filelight`](https://archlinux.org/packages/?q=filelight)、[`gparted`](https://archlinux.org/packages/?q=gparted)、[`flatpak`](https://archlinux.org/packages/?q=flatpak)、[`ntfs-3g`](https://archlinux.org/packages/?q=ntfs-3g)
+
+**桌面基础、音频、蓝牙、字体**
+
+- [`sof-firmware`](https://archlinux.org/packages/?q=sof-firmware)、[`alsa-ucm-conf`](https://archlinux.org/packages/?q=alsa-ucm-conf)、[`alsa-firmware`](https://archlinux.org/packages/?q=alsa-firmware)、[`pipewire`](https://archlinux.org/packages/?q=pipewire)、[`wireplumber`](https://archlinux.org/packages/?q=wireplumber)
+- [`pipewire-pulse`](https://archlinux.org/packages/?q=pipewire-pulse)、[`pipewire-alsa`](https://archlinux.org/packages/?q=pipewire-alsa)、[`pipewire-jack`](https://archlinux.org/packages/?q=pipewire-jack)、[`bluez`](https://archlinux.org/packages/?q=bluez)、[`bluez-utils`](https://archlinux.org/packages/?q=bluez-utils)
+- [`noto-fonts`](https://archlinux.org/packages/?q=noto-fonts)、[`noto-fonts-cjk`](https://archlinux.org/packages/?q=noto-fonts-cjk)、[`noto-fonts-emoji`](https://archlinux.org/packages/?q=noto-fonts-emoji)、[`noto-fonts-extra`](https://archlinux.org/packages/?q=noto-fonts-extra)
+- [`ttf-jetbrains-mono`](https://archlinux.org/packages/?q=ttf-jetbrains-mono)、[`ttf-jetbrains-mono-nerd`](https://archlinux.org/packages/?q=ttf-jetbrains-mono-nerd)、[`adobe-source-han-sans-cn-fonts`](https://archlinux.org/packages/?q=adobe-source-han-sans-cn-fonts)、[`adobe-source-han-serif-cn-fonts`](https://archlinux.org/packages/?q=adobe-source-han-serif-cn-fonts)、[`adobe-source-han-mono-cn-fonts`](https://archlinux.org/packages/?q=adobe-source-han-mono-cn-fonts)
+- [`ttf-ms-fonts`](https://aur.archlinux.org/packages/ttf-ms-fonts)、[`nerd-fonts-meta`](https://aur.archlinux.org/packages/nerd-fonts-meta)
+
+**桌面环境与窗口管理器**
+
+- [`plasma-meta`](https://archlinux.org/packages/?q=plasma-meta)、[`plasma-workspace`](https://archlinux.org/packages/?q=plasma-workspace)、[`konsole`](https://archlinux.org/packages/?q=konsole)、[`dolphin`](https://archlinux.org/packages/?q=dolphin)、[`sddm`](https://archlinux.org/packages/?q=sddm)
+- [`packagekit-qt6`](https://archlinux.org/packages/?q=packagekit-qt6)、[`packagekit`](https://archlinux.org/packages/?q=packagekit)、[`appstream-qt`](https://archlinux.org/packages/?q=appstream-qt)、[`appstream`](https://archlinux.org/packages/?q=appstream)
+- [`gnome`](https://archlinux.org/packages/?q=gnome)、[`gnome-tweaks`](https://archlinux.org/packages/?q=gnome-tweaks)、[`gnome-extra`](https://archlinux.org/packages/?q=gnome-extra)、[`cinnamon`](https://archlinux.org/packages/?q=cinnamon)、[`xfce4`](https://archlinux.org/packages/?q=xfce4)、[`xfce4-goodies`](https://archlinux.org/packages/?q=xfce4-goodies)
+- [`lightdm`](https://archlinux.org/packages/?q=lightdm)、[`lightdm-gtk-greeter`](https://archlinux.org/packages/?q=lightdm-gtk-greeter)
+- [`hyprland`](https://archlinux.org/packages/?q=hyprland)、[`hyprpaper`](https://archlinux.org/packages/?q=hyprpaper)、[`hypridle`](https://archlinux.org/packages/?q=hypridle)、[`hyprlock`](https://archlinux.org/packages/?q=hyprlock)、[`polkit-kde-agent`](https://archlinux.org/packages/?q=polkit-kde-agent)
+- [`niri`](https://archlinux.org/packages/?q=niri)、[`sway`](https://archlinux.org/packages/?q=sway)、[`swaylock`](https://archlinux.org/packages/?q=swaylock)、[`swayidle`](https://archlinux.org/packages/?q=swayidle)、[`i3-wm`](https://archlinux.org/packages/?q=i3-wm)、[`i3status`](https://archlinux.org/packages/?q=i3status)、[`i3lock`](https://archlinux.org/packages/?q=i3lock)
+- [`waybar`](https://archlinux.org/packages/?q=waybar)、[`wofi`](https://archlinux.org/packages/?q=wofi)、[`fuzzel`](https://archlinux.org/packages/?q=fuzzel)、[`dmenu`](https://archlinux.org/packages/?q=dmenu)、[`rxvt-unicode`](https://archlinux.org/packages/?q=rxvt-unicode)、[`xorg-server`](https://archlinux.org/packages/?q=xorg-server)、[`xorg-xinit`](https://archlinux.org/packages/?q=xorg-xinit)
+- [`xdg-desktop-portal`](https://archlinux.org/packages/?q=xdg-desktop-portal)、[`xdg-desktop-portal-kde`](https://archlinux.org/packages/?q=xdg-desktop-portal-kde)、[`xdg-desktop-portal-gnome`](https://archlinux.org/packages/?q=xdg-desktop-portal-gnome)、[`xdg-desktop-portal-hyprland`](https://archlinux.org/packages/?q=xdg-desktop-portal-hyprland)、[`xdg-desktop-portal-wlr`](https://archlinux.org/packages/?q=xdg-desktop-portal-wlr)
+
+**输入法**
+
+- [`fcitx5-im`](https://archlinux.org/packages/?q=fcitx5-im)、[`fcitx5-chinese-addons`](https://archlinux.org/packages/?q=fcitx5-chinese-addons)、[`fcitx5-rime`](https://archlinux.org/packages/?q=fcitx5-rime)、[`ibus`](https://archlinux.org/packages/?q=ibus)、[`ibus-libpinyin`](https://archlinux.org/packages/?q=ibus-libpinyin)、[`ibus-rime`](https://archlinux.org/packages/?q=ibus-rime)
+- [`rime-ice-git`](https://aur.archlinux.org/packages/rime-ice-git)、[`rime-wanxiang-abc`](https://github.com/archlinuxcn/repo/tree/master/archlinuxcn/rime-wanxiang-abc)、[`rime-wanxiang-data`](https://github.com/archlinuxcn/repo/tree/master/archlinuxcn/rime-wanxiang-data)
+- [`fcitx5-anthy`](https://archlinux.org/packages/?q=fcitx5-anthy)、[`fcitx5-mozc`](https://archlinux.org/packages/?q=fcitx5-mozc)、[`fcitx5-hangul`](https://archlinux.org/packages/?q=fcitx5-hangul)、[`fcitx5-pinyin-zhwiki`](https://archlinux.org/packages/?q=fcitx5-pinyin-zhwiki)、[`fcitx5-pinyin-moegirl`](https://aur.archlinux.org/packages/fcitx5-pinyin-moegirl)
+
+**显卡、硬解与计算**
+
+- [`mesa`](https://archlinux.org/packages/?q=mesa)、[`lib32-mesa`](https://archlinux.org/packages/?q=lib32-mesa)、[`vulkan-intel`](https://archlinux.org/packages/?q=vulkan-intel)、[`lib32-vulkan-intel`](https://archlinux.org/packages/?q=lib32-vulkan-intel)、[`intel-media-driver`](https://archlinux.org/packages/?q=intel-media-driver)
+- [`vulkan-radeon`](https://archlinux.org/packages/?q=vulkan-radeon)、[`lib32-vulkan-radeon`](https://archlinux.org/packages/?q=lib32-vulkan-radeon)、[`libva-mesa-driver`](https://archlinux.org/packages/?q=libva-mesa-driver)、[`mesa-vdpau`](https://archlinux.org/packages/?q=mesa-vdpau)、[`xf86-video-ati`](https://archlinux.org/packages/?q=xf86-video-ati)
+- [`nvidia-open`](https://archlinux.org/packages/?q=nvidia-open)、[`nvidia`](https://archlinux.org/packages/?q=nvidia)、[`nvidia-utils`](https://archlinux.org/packages/?q=nvidia-utils)、[`lib32-nvidia-utils`](https://archlinux.org/packages/?q=lib32-nvidia-utils)、[`nvidia-settings`](https://archlinux.org/packages/?q=nvidia-settings)、[`nvidia-prime`](https://archlinux.org/packages/?q=nvidia-prime)、[`egl-wayland`](https://archlinux.org/packages/?q=egl-wayland)
+- [`mesa-utils`](https://archlinux.org/packages/?q=mesa-utils)、[`vulkan-tools`](https://archlinux.org/packages/?q=vulkan-tools)、[`libva-utils`](https://archlinux.org/packages/?q=libva-utils)
+- [`opencl-nvidia`](https://archlinux.org/packages/?q=opencl-nvidia)、[`lib32-opencl-nvidia`](https://archlinux.org/packages/?q=lib32-opencl-nvidia)、[`opencl-mesa`](https://archlinux.org/packages/?q=opencl-mesa)、[`lib32-opencl-mesa`](https://archlinux.org/packages/?q=lib32-opencl-mesa)
+- [`supergfxctl`](https://aur.archlinux.org/packages/supergfxctl)、[`envycontrol`](https://aur.archlinux.org/packages/envycontrol)
+
+**功耗管理**
+
+- [`power-profiles-daemon`](https://archlinux.org/packages/?q=power-profiles-daemon)、[`tlp`](https://archlinux.org/packages/?q=tlp)、[`tlp-rdw`](https://archlinux.org/packages/?q=tlp-rdw)、[`tlp-pd`](https://archlinux.org/packages/?q=tlp-pd)、[`tlpui`](https://aur.archlinux.org/packages/tlpui)
+- [`auto-cpufreq`](https://aur.archlinux.org/packages/auto-cpufreq)、[`thermald`](https://archlinux.org/packages/?q=thermald)、[`powertop`](https://archlinux.org/packages/?q=powertop)、[`s-tui`](https://archlinux.org/packages/?q=s-tui)、[`brightnessctl`](https://archlinux.org/packages/?q=brightnessctl)
+
+**日常软件、开发与游戏**
+
+- [`firefox`](https://archlinux.org/packages/?q=firefox)、[`firefox-i18n-zh-cn`](https://archlinux.org/packages/?q=firefox-i18n-zh-cn)、[`chromium`](https://archlinux.org/packages/?q=chromium)、[`vivaldi`](https://archlinux.org/packages/?q=vivaldi)、[`google-chrome`](https://aur.archlinux.org/packages/google-chrome)、[`microsoft-edge-stable-bin`](https://aur.archlinux.org/packages/microsoft-edge-stable-bin)、[`brave-bin`](https://aur.archlinux.org/packages/brave-bin)、[`zen-browser-bin`](https://aur.archlinux.org/packages/zen-browser-bin)
+- [`linuxqq`](https://aur.archlinux.org/packages/linuxqq)、[`wechat`](https://aur.archlinux.org/packages/wechat)、[`wechat-bin`](https://aur.archlinux.org/packages/wechat-bin)、[`feishu-bin`](https://aur.archlinux.org/packages/feishu-bin)
+- [`libreoffice-fresh`](https://archlinux.org/packages/?q=libreoffice-fresh)、[`libreoffice-fresh-zh-cn`](https://archlinux.org/packages/?q=libreoffice-fresh-zh-cn)、[`wps-office`](https://aur.archlinux.org/packages/wps-office)、[`wps-office-mui-zh-cn`](https://aur.archlinux.org/packages/wps-office-mui-zh-cn)、[`ttf-wps-fonts`](https://aur.archlinux.org/packages/ttf-wps-fonts)、[`onlyoffice-bin`](https://aur.archlinux.org/packages/onlyoffice-bin)
+- [`mpv`](https://archlinux.org/packages/?q=mpv)、[`vlc`](https://archlinux.org/packages/?q=vlc)、[`strawberry`](https://archlinux.org/packages/?q=strawberry)、[`netease-cloud-music-gtk4`](https://aur.archlinux.org/packages/netease-cloud-music-gtk4)
+- [`flameshot`](https://archlinux.org/packages/?q=flameshot)、[`gimp`](https://archlinux.org/packages/?q=gimp)、[`krita`](https://archlinux.org/packages/?q=krita)、[`inkscape`](https://archlinux.org/packages/?q=inkscape)、[`darktable`](https://archlinux.org/packages/?q=darktable)、[`blender`](https://archlinux.org/packages/?q=blender)、[`obs-studio`](https://archlinux.org/packages/?q=obs-studio)
+- [`code`](https://archlinux.org/packages/?q=code)、[`visual-studio-code-bin`](https://aur.archlinux.org/packages/visual-studio-code-bin)、[`vscodium-bin`](https://aur.archlinux.org/packages/vscodium-bin)、[`zed`](https://archlinux.org/packages/?q=zed)、[`neovim`](https://archlinux.org/packages/?q=neovim)、[`helix`](https://archlinux.org/packages/?q=helix)、[`emacs`](https://archlinux.org/packages/?q=emacs)、[`emacs-wayland`](https://archlinux.org/packages/?q=emacs-wayland)
+- [`gedit`](https://archlinux.org/packages/?q=gedit)、[`kate`](https://archlinux.org/packages/?q=kate)、[`nano`](https://archlinux.org/packages/?q=nano)、[`msedit`](https://archlinux.org/packages/?q=msedit)
+- [`kitty`](https://archlinux.org/packages/?q=kitty)、[`alacritty`](https://archlinux.org/packages/?q=alacritty)、[`wezterm`](https://archlinux.org/packages/?q=wezterm)、[`ghostty`](https://archlinux.org/packages/?q=ghostty)
+- [`fish`](https://archlinux.org/packages/?q=fish)、[`nushell`](https://archlinux.org/packages/?q=nushell)、[`starship`](https://archlinux.org/packages/?q=starship)、[`fzf`](https://archlinux.org/packages/?q=fzf)、[`ripgrep`](https://archlinux.org/packages/?q=ripgrep)、[`fd`](https://archlinux.org/packages/?q=fd)、[`bat`](https://archlinux.org/packages/?q=bat)、[`eza`](https://archlinux.org/packages/?q=eza)、[`zoxide`](https://archlinux.org/packages/?q=zoxide)、[`yazi`](https://archlinux.org/packages/?q=yazi)
+- [`steam`](https://archlinux.org/packages/?q=steam)、[`lutris`](https://archlinux.org/packages/?q=lutris)、[`wine`](https://archlinux.org/packages/?q=wine)、[`wine-mono`](https://archlinux.org/packages/?q=wine-mono)、[`wine-gecko`](https://archlinux.org/packages/?q=wine-gecko)、[`winetricks`](https://archlinux.org/packages/?q=winetricks)、[`protonup-qt`](https://aur.archlinux.org/packages/protonup-qt)
+- [`gamemode`](https://archlinux.org/packages/?q=gamemode)、[`lib32-gamemode`](https://archlinux.org/packages/?q=lib32-gamemode)、[`mangohud`](https://archlinux.org/packages/?q=mangohud)、[`lib32-mangohud`](https://archlinux.org/packages/?q=lib32-mangohud)
+- [`htop`](https://archlinux.org/packages/?q=htop)、[`btop`](https://archlinux.org/packages/?q=btop)
+
+## 第十六部分：参考资料
 
 - [ArchWiki（简体中文）](<https://wiki.archlinux.org/title/Main_page_(%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87)>)
 - [Installation guide（ArchWiki）](<https://wiki.archlinux.org/title/Installation_guide_(%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87)>)
