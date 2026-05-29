@@ -14,10 +14,11 @@
 - [第一部分：桌面 Linux 系统由什么组成](#第一部分桌面-linux-系统由什么组成)
   - [1.1 从开机到桌面的启动链](#11-从开机到桌面的启动链)
   - [1.2 UEFI、BIOS、GPT、MBR 的区别](#12-uefibiosgptmbr-的区别)
-  - [1.3 一个桌面系统的核心组件](#13-一个桌面系统的核心组件)
-  - [1.4 DE、WM、Wayland、X11、GTK、Qt 的区别](#14-dewmwaylandx11gtkqt-的区别)
-  - [1.5 常见文件系统怎么选](#15-常见文件系统怎么选)
-  - [1.6 系统安装到底在做什么](#16-系统安装到底在做什么)
+  - [1.3 安装前必须懂的几个词](#13-安装前必须懂的几个词)
+  - [1.4 一个桌面系统的核心组件](#14-一个桌面系统的核心组件)
+  - [1.5 DE、WM、Wayland、X11、GTK、Qt 的区别](#15-dewmwaylandx11gtkqt-的区别)
+  - [1.6 常见文件系统怎么选](#16-常见文件系统怎么选)
+  - [1.7 系统安装到底在做什么](#17-系统安装到底在做什么)
 - [第二部分：安装前的准备](#第二部分安装前的准备)
   - [2.1 Windows 侧的准备](#21-windows-侧的准备)
   - [2.2 网络环境](#22-网络环境)
@@ -57,13 +58,14 @@
   - [7.3 看一眼系统信息](#73-看一眼系统信息)
 - [第八部分：安装桌面环境](#第八部分安装桌面环境)
   - [8.1 前置准备（任意桌面都要做）](#81-前置准备任意桌面都要做)
-  - [8.2 默认方案：KDE Plasma](#82-默认方案kde-plasma)
-  - [8.3 GNOME](#83-gnome)
-  - [8.4 Cinnamon](#84-cinnamon)
-  - [8.5 Xfce](#85-xfce)
-  - [8.6 Hyprland](#86-hyprland)
-  - [8.7 Niri](#87-niri)
-  - [8.8 Sway / i3](#88-sway--i3)
+  - [8.2 通用桌面基础包](#82-通用桌面基础包)
+  - [8.3 默认方案：KDE Plasma](#83-默认方案kde-plasma)
+  - [8.4 GNOME](#84-gnome)
+  - [8.5 Cinnamon](#85-cinnamon)
+  - [8.6 Xfce](#86-xfce)
+  - [8.7 Hyprland](#87-hyprland)
+  - [8.8 Niri](#88-niri)
+  - [8.9 Sway / i3](#89-sway--i3)
 - [第九部分：Btrfs 快照与 grub-btrfs](#第九部分btrfs-快照与-grub-btrfs)
   - [9.1 先删掉 fstab 里的 subvolid](#91-先删掉-fstab-里的-subvolid)
   - [9.2 推荐方案：Snapper](#92-推荐方案snapper)
@@ -71,6 +73,7 @@
   - [9.4 立刻拍第一张快照](#94-立刻拍第一张快照)
   - [9.5 配 grub-btrfs（启动菜单里直接进快照）](#95-配-grub-btrfs启动菜单里直接进快照)
   - [9.6 怎么用：回滚](#96-怎么用回滚)
+  - [9.7 游戏库和大目录不要进快照](#97-游戏库和大目录不要进快照)
 - [第十部分：显卡驱动](#第十部分显卡驱动)
   - [10.1 Intel 核显](#101-intel-核显)
   - [10.2 AMD 集显 / 独显](#102-amd-集显--独显)
@@ -78,11 +81,12 @@
   - [10.4 双显卡笔记本（Intel / AMD 核显 + NVIDIA 独显）](#104-双显卡笔记本intel--amd-核显--nvidia-独显)
   - [10.5 装完验证](#105-装完验证)
 - [第十一部分：功耗管理](#第十一部分功耗管理)
-  - [11.1 TLP（推荐，开箱即用）](#111-tlp推荐开箱即用)
-  - [11.2 auto-cpufreq（备选）](#112-auto-cpufreq备选)
-  - [11.3 thermald（Intel 推荐叠加）](#113-thermaldintel-推荐叠加)
-  - [11.4 其他实用小工具](#114-其他实用小工具)
-  - [11.5 关于休眠](#115-关于休眠)
+  - [11.1 power-profiles-daemon（简单方案）](#111-power-profiles-daemon简单方案)
+  - [11.2 TLP（可细调方案）](#112-tlp可细调方案)
+  - [11.3 auto-cpufreq（备选）](#113-auto-cpufreq备选)
+  - [11.4 thermald（Intel 推荐叠加）](#114-thermaldintel-推荐叠加)
+  - [11.5 其他实用小工具](#115-其他实用小工具)
+  - [11.6 关于休眠](#116-关于休眠)
 - [第十二部分：日常软件选择](#第十二部分日常软件选择)
   - [12.1 浏览器](#121-浏览器)
   - [12.2 即时通讯](#122-即时通讯)
@@ -161,7 +165,7 @@ Arch 装起来麻烦，不是因为它神秘，而是因为它默认只给一个
 | 层级                        | 负责什么                                                         | 本指南默认                         |
 | --------------------------- | ---------------------------------------------------------------- | ---------------------------------- |
 | 固件（Firmware）            | 主板里的 UEFI/BIOS，负责初始化硬件、寻找启动项                   | UEFI                               |
-| EFI System Partition（ESP） | FAT32 小分区，存放各系统的 EFI 启动程序                          | 复用 Windows ESP，挂到 `/boot/efi` |
+| EFI System Partition（ESP） | FAT32 小分区，存放各系统的 EFI 启动程序                          | 复用 Windows ESP，挂到 `/efi` |
 | 引导器（Bootloader）        | 显示启动菜单，加载 Linux 内核，也能链式启动 Windows              | GRUB                               |
 | 内核（Kernel）              | Linux 本体，管理 CPU、内存、进程、驱动、文件系统                 | `linux`，可选 `linux-zen` 等       |
 | initramfs                   | 内核启动早期用的小型临时系统，负责加载必要模块、找到真正的根分区 | `mkinitcpio` 生成                  |
@@ -188,7 +192,22 @@ ls /sys/firmware/efi/efivars
 
 有输出就是 UEFI 模式。后面用 `cfdisk` 新建整盘分区表时选 `gpt`；双系统复用 Windows 时则**不要**重建整盘分区表。
 
-### 1.3 一个桌面系统的核心组件
+### 1.3 安装前必须懂的几个词
+
+后面分区、挂载、生成 fstab、chroot 会反复出现这些词。先把它们弄清楚，安装时不容易把命令当咒语背。
+
+- **Linux 目录树**：Linux 只有一棵从 `/` 开始的目录树，`/` 叫根目录。`/home`、`/boot`、`/etc` 都是这棵树上的目录，不是 Windows 那种 `C:`、`D:` 盘符。
+- **块设备**：硬盘、SSD、U 盘和它们的分区在 Linux 里会显示成 `/dev/...`。例如 `/dev/nvme0n1` 是一整块 NVMe 硬盘，`/dev/nvme0n1p1` 是它的第 1 个分区；`/dev/sda` 是一整块 SATA/USB 磁盘，`/dev/sda1` 是它的第 1 个分区。
+- **分区**：把一块磁盘切成几段。分区本身只是容器，里面还要格式化成 ext4、Btrfs、FAT32、NTFS 这类文件系统才能放文件。
+- **挂载（mount）**：把某个分区 / 子卷接到 Linux 目录树的某个目录上。比如把 EFI 分区挂到 `/efi`，访问 `/efi` 时实际读写的就是那块 FAT32 分区。
+- **挂载点（mount point）**：被接上的目录。`/mnt` 是安装时临时使用的挂载点；装完后真实系统的挂载点会写进 `/etc/fstab`。
+- **fstab**：`/etc/fstab` 记录“开机时把哪个分区 / 子卷挂到哪个目录”。`genfstab` 会按当前 `/mnt` 下的挂载状态自动生成它。
+- **chroot**：`arch-chroot /mnt` 会把当前命令环境切到新系统里。进入 chroot 后，`pacman -S`、改 `/etc/default/grub`、设置密码等操作改的是硬盘里的新系统，不再是 U 盘临时环境。
+- **Btrfs 子卷**：Btrfs 里的轻量级独立目录树，常见名字有 `@`、`@home`、`@snapshots`。它们不是传统分区，但可以像分区一样分别挂到 `/`、`/home`、`/.snapshots`。
+
+本指南把 ESP 挂到 `/efi`，而不是 `/boot`。原因是 `/boot` 里会放 Linux 内核、initramfs、微码等文件；如果 `/boot` 本身是 Btrfs 根分区的一部分，这些文件可以跟随快照一起回滚。ESP 是 FAT32，不能被 Btrfs 快照保护，所以只用来放 EFI 启动程序更合适。
+
+### 1.4 一个桌面系统的核心组件
 
 桌面 Linux 不是单独一个软件，而是一组组件拼起来的系统：
 
@@ -212,7 +231,7 @@ ls /sys/firmware/efi/efivars
 | 电源管理            | 管理功耗、休眠、合盖、温度、频率                       | TLP、auto-cpufreq、thermald                  |
 | 快照 / 备份         | 系统升级或折腾前留回滚点                               | Snapper 或 Timeshift                         |
 
-### 1.4 DE、WM、Wayland、X11、GTK、Qt 的区别
+### 1.5 DE、WM、Wayland、X11、GTK、Qt 的区别
 
 - **桌面环境（DE）**：比如 KDE Plasma / GNOME，装完就自带设置中心、任务栏、文件管理器、通知、电源菜单、截图工具等等。
 - **窗口管理器（WM）**：比如 i3 / Sway / Hyprland，只负责把窗口摆好。状态栏、启动器、锁屏、壁纸、通知都得自己选。
@@ -223,7 +242,7 @@ ls /sys/firmware/efi/efivars
 
 一句话区分：KDE / GNOME 是桌面环境，Wayland / X11 是图形协议，Qt / GTK 是应用界面库。Qt 和 GTK 应用可以混着用，但主题、文件选择器、暗色模式、输入法这些细节有时会对不齐。新机器优先试 Wayland；遇到录屏、共享屏幕、输入法、NVIDIA 相关问题时再切回 X11 排查。
 
-### 1.5 常见文件系统怎么选
+### 1.6 常见文件系统怎么选
 
 分区表决定磁盘切成几块；文件系统决定每块分区里的数据怎么存。`/dev/nvme0n1` 是整盘，`/dev/nvme0n1p1` 是分区，Btrfs / ext4 / FAT32 这些才是文件系统。
 
@@ -258,7 +277,7 @@ mkfs.ext4 -L arch /dev/nvmeXnYpB
 - **移动硬盘 / U 盘跨平台传文件**：优先选 exFAT。
 - **想用快照回滚系统**：优先 Btrfs；ext4 没有原生快照。
 
-### 1.6 系统安装到底在做什么
+### 1.7 系统安装到底在做什么
 
 Arch 装机不是「点点安装器」就完事，而是手工把一个系统搭出来：先用 U 盘启进临时系统，再把 Arch 装到硬盘，最后给 UEFI 留一个启动入口。
 
@@ -300,7 +319,7 @@ reg add "HKEY_LOCAL_MACHINE\System\CurrentControlSet\Control\TimeZoneInformation
    - 至少 `128 GB`（131072 MB）。游戏、虚拟机、开发环境多准备点
    - **不要在压缩出的空间里新建分区**，保持「未分配」状态
 
-6. **检查 EFI 分区容量**：用 DiskGenius 之类工具看看那个 100 MiB 左右的 ESP 是否 ≥ 256 MiB。太小时有三种处理思路：照本指南默认把 ESP 挂 `/boot/efi`、让内核留在 Btrfs 根分区的 `/boot`；额外新建一个独立 `/boot` 分区；或者在 Arch 那块盘新建一个 ESP。不要为了「腾空间」随手删掉 Windows ESP 里的 Microsoft 目录。
+6. **检查 EFI 分区容量**：用 DiskGenius 之类工具看看那个 100 MiB 左右的 ESP 是否 ≥ 256 MiB。太小时有三种处理思路：照本指南默认把 ESP 挂 `/efi`、让内核留在 Btrfs 根分区的 `/boot`；额外新建一个独立 `/boot` 分区；或者在 Arch 那块盘新建一个 ESP。不要为了「腾空间」随手删掉 Windows ESP 里的 Microsoft 目录。
 
 只装 Arch 的话，这一节的 Windows 操作可以跳过，但后面的分区步骤里仍然要新建 ESP。如果是**多硬盘双系统**，可以在 Windows 里先确认哪块盘是 Windows 盘、哪块盘准备给 Arch，避免装错盘。
 
@@ -408,6 +427,26 @@ timedatectl status
 vim /etc/pacman.d/mirrorlist
 ```
 
+如果不习惯 `vim`，也可以用 `nano`：
+
+```bash
+nano /etc/pacman.d/mirrorlist
+```
+
+第一次用 `vim` 的话，记住这几个键就够了：
+
+- 按 `i` 进入编辑模式，然后正常输入 / 粘贴文本。
+- 按 `Esc` 回到普通模式。
+- 输入 `:wq` 回车，保存并退出。
+- 输入 `:q!` 回车，不保存直接退出。
+
+`nano` 更接近普通文本编辑器：
+
+- 直接输入 / 粘贴文本即可编辑。
+- 按 `Ctrl + O` 保存，回车确认文件名。
+- 按 `Ctrl + X` 退出。
+- 不想保存时，退出时按 `N`。
+
 把以下几行**放在文件最上面**（pacman 从上往下挨个试）：
 
 ```
@@ -416,6 +455,24 @@ Server = https://mirrors.tuna.tsinghua.edu.cn/archlinux/$repo/os/$arch
 ```
 
 > ⚠️ 这一步**不要**在 `/etc/pacman.conf` 里加 `archlinuxcn` 源。
+
+可选：也可以用 `reflector` 自动筛选官方镜像源。它只管理 `/etc/pacman.d/mirrorlist`，不管理 archlinuxcn / AUR / Flatpak。
+
+```bash
+pacman -S reflector
+reflector -p https -a 12 -c cn --verbose --sort rate --save /etc/pacman.d/mirrorlist
+```
+
+参数含义：
+
+- `-p https`：只保留 HTTPS 镜像。
+- `-a 12`：只保留最近 12 小时内同步过的镜像。
+- `-c cn`：只保留中国大陆镜像；也可以写成 `-c China`。
+- `--verbose`：显示筛选过程。
+- `--sort rate`：按实际测速结果排序。
+- `--save /etc/pacman.d/mirrorlist`：写回 pacman 的官方仓库镜像列表。
+
+reflector 适合想自动测速的人。新手或校园网环境不稳定时，手动把清华 / 中科大放在最上面反而更可控。
 
 ---
 
@@ -447,7 +504,7 @@ fdisk -l
 
 | 场景                 | ESP 怎么处理                                       | Arch 分区怎么放                                   |
 | -------------------- | -------------------------------------------------- | ------------------------------------------------- |
-| 单硬盘双系统（默认） | 复用 Windows 现有 ESP，挂到 `/boot/efi`            | 在 Windows 压缩出的空闲空间中新建 Arch Btrfs 分区 |
+| 单硬盘双系统（默认） | 复用 Windows 现有 ESP，挂到 `/efi`                     | 在 Windows 压缩出的空闲空间中新建 Arch Btrfs 分区 |
 | 多硬盘双系统         | 可复用 Windows ESP，也可在 Arch 那块盘新建一个 ESP | Arch 全部放在第二块盘                             |
 | 只装 Arch            | 新建 ESP                                           | 整盘按 Arch 需要重新分区                          |
 
@@ -457,10 +514,10 @@ Windows 已经有 ESP，默认复用就行，不重新格式化：
 
 | 用途                        | 分区                      | 文件系统                | 大小     |
 | --------------------------- | ------------------------- | ----------------------- | -------- |
-| `/boot/efi`（EFI System）   | **复用 Windows 已有 ESP** | FAT32（不要重新格式化） | 已存在   |
+| `/efi`（EFI System）           | **复用 Windows 已有 ESP** | FAT32（不要重新格式化） | 已存在   |
 | `/` + `/home`（含 `/boot`） | 新建                      | Btrfs（用子卷分）       | 剩余空间 |
 
-> ⚠️ 这里**把 Windows 的 ESP 挂到 `/boot/efi`**，而不是 `/boot`。原因是 Windows 自带的 ESP 通常不到 300 MiB，挂到 `/boot` 上后，内核、initramfs、微码全要塞进去，很快就会被撑爆。
+> ⚠️ 这里**把 Windows 的 ESP 挂到 `/efi`**，而不是 `/boot`。原因是 Windows 自带的 ESP 通常不到 300 MiB，挂到 `/boot` 上后，内核、initramfs、微码全要塞进去，很快就会被撑爆。
 >
 > Swap 不再默认单独分区。日常桌面优先用 `zram`，不吃磁盘、响应也更快；确实需要磁盘交换空间或要休眠时再加 `swapfile`。不再推荐单独分一个 `swap` 分区。
 
@@ -470,8 +527,8 @@ Windows 已经有 ESP，默认复用就行，不重新格式化：
 
 | 做法             | 分区方式                                                                      | 优点                                              | 注意点                                                                             |
 | ---------------- | ----------------------------------------------------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| 复用 Windows ESP | Windows 盘 ESP 挂 `/boot/efi`；Arch 盘只建 Btrfs 根分区                       | 一个统一启动入口，GRUB 更容易识别 Windows         | 会向 Windows 盘的 ESP 写入 `EFI/ARCH`                                              |
-| Arch 盘自建 ESP  | Arch 盘新建 512 MiB-1 GiB FAT32 ESP，挂 `/boot/efi`；Arch 盘再建 Btrfs 根分区 | 两块盘更独立，拔掉 Arch 盘通常不影响 Windows 启动 | BIOS/UEFI 里要选 Arch 盘启动；GRUB 识别 Windows 要进系统后再跑一次 `grub-mkconfig` |
+| 复用 Windows ESP | Windows 盘 ESP 挂 `/efi`；Arch 盘只建 Btrfs 根分区                              | 一个统一启动入口，GRUB 更容易识别 Windows         | 会向 Windows 盘的 ESP 写入 `EFI/ARCH`                                              |
+| Arch 盘自建 ESP  | Arch 盘新建 512 MiB-1 GiB FAT32 ESP，挂 `/efi`；Arch 盘再建 Btrfs 根分区        | 两块盘更独立，拔掉 Arch 盘通常不影响 Windows 启动 | BIOS/UEFI 里要选 Arch 盘启动；GRUB 识别 Windows 要进系统后再跑一次 `grub-mkconfig` |
 
 如果想「尽量不动 Windows 那块盘」，就在 Arch 那块盘新建 ESP。这样 Windows 盘保持原样，Arch 的 EFI 文件写到 Arch 盘自己的 ESP 里。
 
@@ -481,7 +538,7 @@ Windows 已经有 ESP，默认复用就行，不重新格式化：
 
 | 用途                        | 分区 | 文件系统          | 大小          |
 | --------------------------- | ---- | ----------------- | ------------- |
-| `/boot/efi`（EFI System）   | 新建 | FAT32             | 512 MiB-1 GiB |
+| `/efi`（EFI System）           | 新建 | FAT32             | 512 MiB-1 GiB |
 | `/` + `/home`（含 `/boot`） | 新建 | Btrfs（用子卷分） | 剩余空间      |
 
 `cfdisk` 里 ESP 的分区类型选 `EFI System`。格式化 ESP 用：
@@ -622,12 +679,12 @@ mount -t btrfs -o subvol=/@var_tmp,compress=zstd /dev/nvmeXnYpB /mnt/var/tmp
 # mkdir /mnt/swap
 # mount -t btrfs -o subvol=/@swap,nodatacow /dev/nvmeXnYpB /mnt/swap
 
-# 挂 EFI（复用 Windows 的）到 /boot/efi
-mkdir -p /mnt/boot/efi
-mount /dev/nvmeXnYpA /mnt/boot/efi
+# 挂 EFI（复用 Windows 的）到 /efi
+mkdir -p /mnt/efi
+mount /dev/nvmeXnYpA /mnt/efi
 ```
 
-如果选 Timeshift 布局，跳过 `@snapshots`、`@home_snapshots`、`@var_log`、`@var_cache`、`@var_tmp` 这些挂载，只挂 `/`、`/home` 和 `/boot/efi`。`@swap` 只有创建 swapfile 时才挂。
+如果选 Timeshift 布局，跳过 `@snapshots`、`@home_snapshots`、`@var_log`、`@var_cache`、`@var_tmp` 这些挂载，只挂 `/`、`/home` 和 `/efi`。`@swap` 只有创建 swapfile 时才挂。
 
 分区编号不同的话，按 `lsblk -f` 实际看到的替换。
 
@@ -673,7 +730,7 @@ pacstrap /mnt linux-hardened linux-hardened-headers # 安全加固取向，兼�
 
 ```bash
 genfstab -U /mnt > /mnt/etc/fstab
-cat /mnt/etc/fstab           # 复查一下，默认应该有 / /home /boot/efi 三条。
+cat /mnt/etc/fstab           # 复查一下，默认应该有 / /home /efi 三条。
 ```
 
 ### 5.3 进入新系统
@@ -702,7 +759,7 @@ vim /etc/hosts
 127.0.1.1   arch.localdomain arch
 ```
 
-> `vim` 按 `i` 进入编辑模式，按 `Esc` 回到普通模式，输入 `:wq` 保存退出。这里的 arch 是主机名，跟 hostname 保持一致。
+> 这里的 arch 是主机名，跟 hostname 保持一致。
 
 ### 5.5 时区与硬件时钟
 
@@ -766,12 +823,12 @@ pacman -S grub efibootmgr os-prober
 ### 6.2 把 GRUB 装到 EFI 分区
 
 ```bash
-grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=ARCH
+grub-install --target=x86_64-efi --efi-directory=/efi --bootloader-id=ARCH
 ```
 
-`--efi-directory` 指向刚才挂载 Windows ESP 的位置。`ARCH` 是自己起的名字，想换也行。安装完后 `grubx64.efi` 会出现在 `/boot/efi/EFI/ARCH/` 下，和 Windows 自己的 `/boot/efi/EFI/Microsoft/` 互不干扰。
+`--efi-directory` 指向刚才挂载 Windows ESP 的位置。`ARCH` 是自己起的名字，想换也行。安装完后 `grubx64.efi` 会出现在 `/efi/EFI/ARCH/` 下，和 Windows 自己的 `/efi/EFI/Microsoft/` 互不干扰。
 
-只装 Arch 或 Arch 盘自建 ESP 的情况下，`--efi-directory=/boot/efi` 不变；区别只是 `/boot/efi` 挂载的是你新建的 ESP，而不是 Windows 的 ESP。
+只装 Arch 或 Arch 盘自建 ESP 的情况下，`--efi-directory=/efi` 不变；区别只是 `/efi` 挂载的是你新建的 ESP，而不是 Windows 的 ESP。
 
 ### 6.3 修改 GRUB 默认配置
 
@@ -785,7 +842,17 @@ vim /etc/default/grub
    `GRUB_CMDLINE_LINUX_DEFAULT="loglevel=5 nowatchdog"`
    - 去掉 `quiet`、把 `loglevel` 调到 `5`：启动时 NOTICE / WARNING 都可见，新装机排错最有用的级别
    - `nowatchdog` 关掉通用看门狗，关机会快几秒
-   - 如果是 Intel 平台、且仍然看到 `iTCO_wdt` 之类看门狗没被禁用，说明 `nowatchdog` 没关掉 Intel TCO 硬件看门狗，再追加 `modprobe.blacklist=iTCO_wdt` 即可
+   - 如果仍然看到硬件 watchdog 模块被加载，可以再 blacklist 对应模块：
+     - AMD 平台常见：`modprobe.blacklist=sp5100_tco`
+     - Intel 平台常见：`modprobe.blacklist=iTCO_wdt`
+     - 例如 AMD：`GRUB_CMDLINE_LINUX_DEFAULT="loglevel=5 nowatchdog modprobe.blacklist=sp5100_tco"`
+     - 例如 Intel：`GRUB_CMDLINE_LINUX_DEFAULT="loglevel=5 nowatchdog modprobe.blacklist=iTCO_wdt"`
+     - 重启后检查：
+       ```bash
+       lsmod | grep -E 'watchdog|iTCO_wdt|sp5100_tco'
+       journalctl -b | grep -i watchdog
+       ```
+       如果还能看到 `iTCO_wdt` 或 `sp5100_tco`，说明对应硬件 watchdog 模块仍在加载。
 2. **加一行**让 os-prober 启用，从而引导 Windows：
    ```
    GRUB_DISABLE_OS_PROBER=false
@@ -810,7 +877,7 @@ Found Windows Boot Manager on /dev/nvmeXnYpA@/EFI/Microsoft/Boot/bootmgfw.efi
 > 如果 Windows 装在另一块物理硬盘上，chroot 里的 `os-prober` 可能识别不到。先继续往下装，进入系统后确认能看到 Windows 盘，再 `sudo grub-mkconfig -o /boot/grub/grub.cfg` 一次。
 
 > 某些主板（比如部分微星 Z170）不认自定义 EFI 名，GRUB 引导项可能不出现。重新挂载并 chroot 后追加 `--removable` 参数：
-> `grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=ARCH --removable`
+> `grub-install --target=x86_64-efi --efi-directory=/efi --bootloader-id=ARCH --removable`
 
 ### 6.5 退出、卸载、重启
 
@@ -884,6 +951,33 @@ swapon --show
 拿不准就用上面的默认值 `zram-size = ram / 2`；32G 内存机器更建议先用 `ram / 4`，也就是 8G。只有机器经常在内存压力下卡死、或者 `swapon --show` 里 zram 经常接近用满，才把 zram 调大一档；如果 zram 长期几乎不用，调小也可以。
 
 zram 不是越大越好。设得太大时，系统可能把更多冷数据留在压缩内存里，换来额外 CPU 压缩 / 解压开销；内存真的不够时，也可能拖慢 OOM 触发，让机器长时间卡顿而不是尽快杀掉占内存的进程。zram 只解决内存压力下的临时换出，不支持休眠。
+
+确认 zram 状态可以看：
+
+```bash
+zramctl
+swapon --show
+```
+
+可选：如果你只想保留 zram，不想让 zswap 也参与交换路径，可以在 GRUB 启动参数里追加：
+
+```ini
+zswap.enabled=0
+```
+
+然后重新生成 GRUB 配置：
+
+```bash
+grub-mkconfig -o /boot/grub/grub.cfg
+```
+
+重启后用下面的命令确认：
+
+```bash
+cat /sys/module/zswap/parameters/enabled
+```
+
+输出 `N` 就表示 zswap 没启用。大多数桌面用户只需要 zram 这一层，配置更简单。
 
 **可选：swapfile**
 
@@ -1023,7 +1117,19 @@ vim /etc/pacman.conf
 
 要改三处：
 
-1. 去掉 `[options]` 一节里 `Color`、`ParallelDownloads = 5`、`VerbosePkgLists` 前的 `#`。开启并行下载后大版本更新明显更快。
+1. 在 `[options]` 一节里取消这几项注释：
+
+   ```ini
+   Color
+   ParallelDownloads = 5
+   VerbosePkgLists
+   ```
+
+   - `Color`：让 pacman 输出带颜色，可读性更好。
+   - `ParallelDownloads = 5`：同时下载 5 个包，大版本更新会快不少；网络不稳定时可以改小，比如 `3`。
+   - `VerbosePkgLists`：升级前显示旧版本、新版本和下载大小，方便确认这次到底更新了什么。
+
+   不要乱改 `SigLevel`、`LocalFileSigLevel`、`RemoteFileSigLevel`。这些控制软件包签名校验，改错会降低安全性或导致包无法安装。
 2. 去掉 `[multilib]` 一节那两行前面的 `#`（32 位库，Steam 等要用）。
 3. 在文件末尾追加 archlinuxcn：
 
@@ -1044,11 +1150,55 @@ pacman -S yay                     # AUR helper
 > 如果 `archlinuxcn-keyring` 装不上提示 `marginal trust`：
 > 先执行 `sudo pacman-key --lsign-key "farseerfc@archlinux.org"` 再装。
 
-### 8.2 默认方案：KDE Plasma
+### 8.2 通用桌面基础包
+
+下面这些不属于某个具体桌面，但大多数桌面系统都会用到。还在 chroot / root TTY 里时不需要 `sudo`；已经切到普通用户后就在命令前加 `sudo`。
+
+```bash
+# 让 sudoedit、visudo、git 等工具默认调用 vim，而不是找不到 vi
+echo 'EDITOR=vim' >> /etc/environment
+
+# 声音固件、PipeWire 声音服务
+pacman -S sof-firmware alsa-ucm-conf alsa-firmware
+pacman -S pipewire wireplumber pipewire-pulse pipewire-alsa pipewire-jack
+
+# 常用字体、NTFS 读写、Flatpak
+pacman -S noto-fonts noto-fonts-cjk noto-fonts-emoji ttf-jetbrains-mono-nerd
+pacman -S ntfs-3g flatpak
+```
+
+PipeWire 是用户服务，装完后通常会在进入桌面会话时自动由 systemd user socket 拉起。进桌面后如果没声音，再用普通用户执行：
+
+```bash
+systemctl --user enable --now pipewire pipewire-pulse wireplumber
+```
+
+有蓝牙设备再装并启用蓝牙：
+
+```bash
+pacman -S bluez bluez-utils
+systemctl enable --now bluetooth
+```
+
+Flatpak 默认不一定带 Flathub 源，想用 Flatpak 软件先加源：
+
+```bash
+flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+```
+
+国内网络访问 Flathub 慢时，可以换成镜像：
+
+```bash
+flatpak remote-modify flathub --url=https://mirror.sjtu.edu.cn/flathub
+# 或者
+flatpak remote-modify flathub --url=https://mirrors.ustc.edu.cn/flathub
+```
+
+### 8.3 默认方案：KDE Plasma
 
 KDE Plasma 是基于 Qt 的现代桌面，布局类 Windows（任务栏、开始菜单、系统托盘），开箱即用程度高、可调项也多，从 Windows 迁过来阻力较小。
 
-#### 8.2.1 安装
+#### 8.3.1 安装
 
 ```bash
 pacman -S plasma-meta konsole dolphin sddm
@@ -1068,7 +1218,7 @@ pacman -S plasma-workspace xdg-desktop-portal xdg-desktop-portal-kde
 
 登录界面会同时列出 Plasma (X11) 和 Plasma (Wayland) 两个会话，按需选。
 
-#### 8.2.2 启用 SDDM
+#### 8.3.2 启用 SDDM
 
 ```bash
 systemctl enable sddm
@@ -1079,25 +1229,19 @@ reboot
 
 重启后用 8.1.1 建的普通用户名 + 密码登录，就能看到 Plasma 桌面了。
 
-#### 8.2.3 进桌面后的基础包
+#### 8.3.3 进桌面后的 KDE 补充包
 
 打开 Konsole：
 
 ```bash
-# 声音固件 / NTFS 读写（读写 Windows 分区） / 中文字体 / 浏览器 / 压缩 / 看图
-sudo pacman -S sof-firmware alsa-firmware alsa-ucm-conf
-sudo pacman -S ntfs-3g
-sudo pacman -S noto-fonts noto-fonts-cjk noto-fonts-emoji wqy-zenhei
+# 浏览器 / 压缩 / 看图
 sudo pacman -S firefox chromium ark gwenview
 
 # Discover（KDE 软件中心）需要
 sudo pacman -S packagekit-qt6 packagekit appstream-qt appstream
-
-# 蓝牙（若有）
-sudo systemctl enable --now bluetooth
 ```
 
-#### 8.2.4 中文输入法（fcitx5）
+#### 8.3.4 中文输入法（fcitx5）
 
 ```bash
 sudo pacman -S fcitx5-im fcitx5-chinese-addons
@@ -1133,13 +1277,13 @@ EOF
 
 选的是 Rime 的话，下一步建议换成更现代的社区方案（雾凇拼音 / 万象拼音），见 **12.10 输入法补充**。
 
-#### 8.2.5 把系统语言改成中文
+#### 8.3.5 把系统语言改成中文
 
 系统设置 → 区域设置 → 语言 → Add languages → 选「中文」拖到第一位 → Apply → 注销重登。
 
 > **不要**改 `Formats` 里的值，保持 `en_US` 或 `zh_CN` 即可，否则会出现「一半中文一半英文」的尴尬。
 
-### 8.3 GNOME
+### 8.4 GNOME
 
 GNOME 是 GTK 阵营的旗舰桌面。工作流跟其他桌面差别明显：**没有传统任务栏**，靠 Super 键唤起活动概览 + 动态工作区串起来；触屏 / 触控板手势体验好；可定制性弱，需要 GNOME Extensions 来补。
 
@@ -1153,7 +1297,7 @@ systemctl enable gdm                    # 配套的 greeter
 - 默认文件管理器：`nautilus`（汉化叫「文件」）
 - 默认走 Wayland 会话
 
-#### 8.3.1 中文输入法（ibus）
+#### 8.4.1 中文输入法（ibus）
 
 GNOME 跟 ibus 集成最深，**GNOME 下优先用 ibus，不建议照搬 KDE 小节里的 fcitx5 环境变量**。
 
@@ -1169,7 +1313,7 @@ pacman -S ibus ibus-rime
 
 注销重登后，进「设置 → 键盘 → 输入源」添加 **Chinese (Rime)** 或 **Chinese (Intelligent Pinyin)**。GNOME 会通过 ibus 自己接管输入法，不需要额外写 `GTK_IM_MODULE` / `QT_IM_MODULE` / `XMODIFIERS`。
 
-### 8.4 Cinnamon
+### 8.5 Cinnamon
 
 Cinnamon 是 Linux Mint 团队从 GNOME 3 早期 fork 出来的桌面，保留了「任务栏 + 开始菜单 + 系统托盘」的传统布局，注重稳定和易用，是 Windows 移民最熟悉的那种界面。
 
@@ -1182,7 +1326,7 @@ systemctl enable lightdm
 - 默认终端：`gnome-terminal`（Cinnamon 没自带，借用 GNOME 的）
 - 默认文件管理器：`nemo`
 
-### 8.5 Xfce
+### 8.6 Xfce
 
 老牌轻量级桌面，GTK 2/3 混编，资源占用低，对老硬件和虚拟机非常友好。面板可以任意拖动摆放，布局自由。外观比较老派。
 
@@ -1195,7 +1339,7 @@ systemctl enable lightdm
 - 默认终端：`xfce4-terminal`
 - 默认文件管理器：`thunar`
 
-### 8.6 Hyprland
+### 8.7 Hyprland
 
 从这里开始进入**窗口管理器（WM）**的世界 —— 不再是「装一个包就齐活」，而是要自己把状态栏、launcher、终端、锁屏、壁纸、portal 一件件拼起来。
 
@@ -1212,7 +1356,7 @@ pacman -S polkit-kde-agent              # 图形 polkit 鉴权（弹密码框）
 
 不带显示管理器也能用：在 TTY 登录后直接 `hyprland` 即可。需要 greeter 的话 `pacman -S sddm; systemctl enable sddm`，SDDM 会自动识别 Hyprland 会话。
 
-### 8.7 Niri
+### 8.8 Niri
 
 Niri 是相对比较新的**卷动式（scrollable）平铺** Wayland 合成器，灵感来自 GNOME 的 PaperWM 扩展。**没有传统工作区或 master/stack 概念**，所有窗口排在一条无限长的水平卷轴上，左右滚动浏览。
 
@@ -1223,7 +1367,7 @@ pacman -S xdg-desktop-portal-gnome      # niri 官方推荐配 GNOME 的 portal
 
 进 TTY 后直接 `niri-session` 启动；也能被 SDDM / GDM 识别。
 
-### 8.8 Sway / i3
+### 8.9 Sway / i3
 
 **i3** 是 X11 上的经典手动平铺 WM，2009 年发布，文档清晰、配置简单（一个文本文件搞定）、生态最成熟，多年来几乎是 Linux WM 教学的标准教材。
 
@@ -1263,6 +1407,8 @@ sudo sed -i -E 's/(subvolid=[0-9]+,)|(,subvolid=[0-9]+)//g' /etc/fstab
 
 ```bash
 sudo pacman -S snapper snap-pac
+# 可选图形界面 / 辅助工具
+sudo pacman -S btrfs-assistant
 
 # root 快照：使用顶层 @snapshots
 sudo umount /.snapshots
@@ -1285,6 +1431,7 @@ sudo chmod 750 /home/.snapshots
 
 - `snapper`：快照管理本体
 - `snap-pac`：每次 `pacman` 安装 / 升级 / 删除包前后自动创建快照
+- `btrfs-assistant`：图形化管理 Snapper / Btrfs 的工具，适合进桌面后查看和恢复快照；命令行用户可以不装
 
 前面已经创建并在 `/etc/fstab` 里记录了顶层子卷 `@snapshots` 和 `@home_snapshots`。这里先让 Snapper 生成配置，再删掉它临时创建的嵌套 `.snapshots` 子卷，最后把顶层快照子卷挂回来。这样 root 和 home 的快照彼此独立，根子卷 `@` 回滚时也不会把快照目录本身一起回滚。
 
@@ -1415,6 +1562,48 @@ sudo systemctl restart grub-btrfsd.service
 5. 重启
 
 > 进阶：装上 `grub-btrfs-overlayfs` initramfs hook 之后，只读快照启动时所有写操作会自动重定向到内存（overlayfs），用起来像 live-cd，不会污染快照本身。
+
+### 9.7 游戏库和大目录不要进快照
+
+Steam 游戏库、虚拟机镜像、下载缓存这类目录很大，而且变化频繁。把它们放进 `@home` 快照里，会让快照占用迅速膨胀；更好的做法是单独建一个和 `@home` 平级的 Btrfs 子卷，再挂到对应目录。
+
+以 Steam 默认库 `~/.local/share/Steam/steamapps` 为例：
+
+```bash
+# 挂载 Btrfs 顶层子卷；把设备名换成你的根分区
+sudo mount -o subvolid=5 /dev/nvmeXnYpB /mnt
+
+# 新建独立子卷
+sudo btrfs subvolume create /mnt/@steamgames
+
+# 游戏库里大量大文件频繁改写，可选关闭 CoW；必须在目录为空时设置才干净
+sudo chattr +C /mnt/@steamgames
+
+sudo umount /mnt
+```
+
+如果已经有 Steam 游戏，先备份旧目录：
+
+```bash
+mv ~/.local/share/Steam/steamapps ~/.local/share/Steam/steamapps.bak
+mkdir -p ~/.local/share/Steam/steamapps
+```
+
+然后在 `/etc/fstab` 里追加一行，UUID 用 `findmnt -no UUID /` 查。如果你前面用了 `chattr +C`，新写入的游戏文件不会走 CoW，也不会再透明压缩；这里保留 `compress=zstd` 是为了没有关闭 CoW 的情况。
+
+```fstab
+UUID=<btrfs-uuid> /home/<用户名>/.local/share/Steam/steamapps btrfs subvol=/@steamgames,compress=zstd 0 0
+```
+
+挂载并确认：
+
+```bash
+sudo systemctl daemon-reload
+sudo mount -a
+findmnt ~/.local/share/Steam/steamapps
+```
+
+确认没问题后，再把 `steamapps.bak` 里的内容搬回去。虚拟机镜像目录、容器数据目录也可以用同样思路处理：单独子卷、单独挂载、按需决定是否 `chattr +C`。
 
 ---
 
@@ -1548,9 +1737,26 @@ sudo envycontrol -q                   # 查询当前
 ### 10.5 装完验证
 
 ```bash
-sudo pacman -S mesa-utils vulkan-tools
+sudo pacman -S mesa-utils vulkan-tools libva-utils
 glxinfo | grep "OpenGL renderer"     # 看当前在用哪块 GPU
 vulkaninfo --summary                 # 看 Vulkan 是否就绪
+vainfo                               # 看 VAAPI 硬件视频编解码是否就绪
+```
+
+多显卡机器验证 NVIDIA VAAPI 时可以临时指定驱动：
+
+```bash
+LIBVA_DRIVER_NAME=nvidia vainfo
+```
+
+如果要跑 Blender、DaVinci Resolve、AI / GPGPU 之类的 OpenCL 任务，再额外装 OpenCL 运行时：
+
+```bash
+# NVIDIA
+sudo pacman -S opencl-nvidia lib32-opencl-nvidia
+
+# AMD / Intel 通用开源 OpenCL，需求不高时够用
+sudo pacman -S opencl-mesa lib32-opencl-mesa
 ```
 
 跑分可以装 `glmark2`（OpenGL）或 `vkmark`<sup>aur</sup>（Vulkan），都有图形界面的小测试。
@@ -1561,9 +1767,30 @@ vulkaninfo --summary                 # 看 Vulkan 是否就绪
 
 > 台式机可以略过本节，直接跳第十二部分。
 >
-> 笔记本想要正常续航，**必须**装一套电源管理工具。
+> 笔记本想要正常续航，**至少**装一套电源管理工具。简单优先选 `power-profiles-daemon`；想细调电池、阈值、无线省电再用 TLP。几套电源管理工具不要叠着开。
 
-### 11.1 TLP（推荐，开箱即用）
+### 11.1 power-profiles-daemon（简单方案）
+
+`power-profiles-daemon` 提供 Performance / Balanced / Power Saver 三档，KDE、GNOME 都能在系统设置里直接切换。对多数新笔记本来说，这个方案最省心。
+
+```bash
+sudo pacman -S power-profiles-daemon
+sudo systemctl enable --now power-profiles-daemon
+```
+
+查看当前档位：
+
+```bash
+powerprofilesctl
+```
+
+如果之后改用 TLP，先关掉它：
+
+```bash
+sudo systemctl disable --now power-profiles-daemon
+```
+
+### 11.2 TLP（可细调方案）
 
 [TLP](https://linrunner.de/tlp/) 是社区最成熟的电源管理工具，默认配置就够用：
 
@@ -1597,16 +1824,16 @@ ThinkPad 用户可以再看看 [TLP ThinkPad 说明](https://linrunner.de/tlp/in
 > ⚠️ **TLP 跟 GNOME 的 `power-profiles-daemon` 是互斥的**，二选一。装 GNOME 时会带上 ppd，要用 TLP 就先：
 > `sudo systemctl disable --now power-profiles-daemon`
 
-### 11.2 auto-cpufreq（备选）
+### 11.3 auto-cpufreq（备选）
 
-更现代、更自动化、且不跟 ppd 冲突的方案，适合不想看 TLP 一堆配置项的人：
+更自动化的方案，适合不想看 TLP 一堆配置项的人。不要和 TLP / power-profiles-daemon 叠着用。
 
 ```bash
 yay -S auto-cpufreq
 sudo systemctl enable --now auto-cpufreq
 ```
 
-### 11.3 thermald（Intel 推荐叠加）
+### 11.4 thermald（Intel 推荐叠加）
 
 Intel CPU 用户额外开启热管理 daemon，温度过高时主动降频：
 
@@ -1617,7 +1844,7 @@ sudo systemctl enable --now thermald
 
 可与 TLP / auto-cpufreq 共存。
 
-### 11.4 其他实用小工具
+### 11.5 其他实用小工具
 
 ```bash
 sudo pacman -S powertop                 # 实时功耗分析；运行后看 Tunables 标签
@@ -1627,7 +1854,7 @@ sudo pacman -S brightnessctl            # 调亮度（Wayland 也能用）
 
 `sudo powertop --auto-tune` 可以一键应用所有省电建议，但某些设置会影响外设响应（比如 USB 自动挂起、网卡省电延迟）。建议先逐项试，确认没副作用后再写进 systemd 服务持久化。
 
-### 11.5 关于休眠
+### 11.6 关于休眠
 
 - **挂起到内存（suspend / S3）**：默认可用，合盖即生效。
 - **休眠到磁盘（hibernate / S4）**和**混合休眠（hybrid-sleep）**：需要一块**大于物理内存的磁盘 swap**，并配置 `resume`。`zram` 不能承载休眠镜像。
@@ -1759,7 +1986,7 @@ yay -S nerd-fonts-meta                # 完整 Nerd Fonts
 
 ### 12.10 输入法补充：Rime 方案
 
-8.2.4 已经装好了 fcitx5 + Rime 引擎。Rime 自带的朙月 / 地球拼音功能比较朴素，几乎所有人都会再装一套现代化的社区方案。下面两个最流行：
+8.3.4 已经装好了 fcitx5 + Rime 引擎。Rime 自带的朙月 / 地球拼音功能比较朴素，几乎所有人都会再装一套现代化的社区方案。下面两个最流行：
 
 #### 12.10.1 雾凇拼音 rime-ice
 
@@ -1959,6 +2186,33 @@ sudo journalctl --vacuum-time=14d
 - Btrfs 快照目录：Snapper 在 `/.snapshots` 和 `/home/.snapshots`，Timeshift 有自己的目录。
 - Flatpak：用 `flatpak uninstall --unused` 清理不用的运行时。
 
+#### Btrfs 扩容和缩小
+
+如果 Windows 磁盘管理或 `cfdisk` 已经把 Arch 分区后面扩出连续空间，Btrfs 文件系统可以在线扩容：
+
+```bash
+sudo btrfs filesystem resize max /
+df -h /
+```
+
+缩小要反过来：**先缩 Btrfs 文件系统，再缩物理分区**。先确认已用空间，留足余量：
+
+```bash
+df -h /
+sudo btrfs filesystem resize -10G /
+```
+
+确认文件系统已经缩小后，再用 `cfdisk` / GParted 缩小分区。顺序反了会损坏文件系统。新手做缩容前先备份重要数据，并拍一张快照；快照不能替代备份。
+
+如果想把另一块分区加入当前 Btrfs 文件系统，也可以：
+
+```bash
+sudo btrfs device add /dev/nvmeXnYpZ /
+sudo btrfs filesystem show /
+```
+
+但跨设备 Btrfs 会增加维护复杂度；普通桌面不建议把系统盘做成跨盘文件系统。已经用了 Btrfs swapfile 的机器尤其要注意：跨多个设备的 Btrfs 不适合继续用 swapfile，需要改用独立 swap 分区。
+
 ### 13.6 软件降级
 
 刚更新完某个包就出问题，先看本机缓存里有没有旧版本：
@@ -2117,7 +2371,7 @@ lsblk -f
 
 ```bash
 mount -t btrfs -o subvol=/@,compress=zstd /dev/nvmeXnYpB /mnt
-mkdir -p /mnt/home /mnt/.snapshots /mnt/var/log /mnt/var/cache /mnt/var/tmp /mnt/swap /mnt/boot/efi
+mkdir -p /mnt/home /mnt/.snapshots /mnt/var/log /mnt/var/cache /mnt/var/tmp /mnt/swap /mnt/efi
 mount -t btrfs -o subvol=/@home,compress=zstd /dev/nvmeXnYpB /mnt/home
 mkdir -p /mnt/home/.snapshots
 mount -t btrfs -o subvol=/@snapshots,compress=zstd /dev/nvmeXnYpB /mnt/.snapshots
@@ -2127,7 +2381,7 @@ mount -t btrfs -o subvol=/@var_cache,compress=zstd /dev/nvmeXnYpB /mnt/var/cache
 mount -t btrfs -o subvol=/@var_tmp,compress=zstd /dev/nvmeXnYpB /mnt/var/tmp
 # 如果用了 swapfile，再挂 @swap
 # mount -t btrfs -o subvol=/@swap,nodatacow /dev/nvmeXnYpB /mnt/swap
-mount /dev/nvmeXnYpA /mnt/boot/efi
+mount /dev/nvmeXnYpA /mnt/efi
 ```
 
 如果装的是 Timeshift 布局，只挂 `@`、`@home` 和 ESP；如果用了 swapfile，再额外挂 `@swap`。
@@ -2136,7 +2390,7 @@ mount /dev/nvmeXnYpA /mnt/boot/efi
 
 ```bash
 findmnt /mnt
-findmnt /mnt/boot/efi
+findmnt /mnt/efi
 ```
 
 进入原系统：
@@ -2151,7 +2405,7 @@ arch-chroot /mnt
 pacman -Syu                         # 修复没完成的更新
 pacman -S linux linux-firmware      # 重装内核和固件
 mkinitcpio -P                       # 重建 initramfs
-grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=ARCH
+grub-install --target=x86_64-efi --efi-directory=/efi --bootloader-id=ARCH
 grub-mkconfig -o /boot/grub/grub.cfg
 systemctl disable broken.service    # 禁用导致启动卡住的服务
 ```
@@ -2236,7 +2490,7 @@ reboot
    如果根分区按本指南用了 Btrfs，Windows 侧最多把它当作「能识别位置、必要时只读取文件」的分区看待；真正读写 Linux 分区，优先回 Linux 或安装 U 盘环境处理。
 
 6. **第一次进 Windows 要 BitLocker 密钥**：说明启动链变化触发了 BitLocker。按 2.1 的建议先关闭或暂停 Windows 设备加密 / BitLocker；要是已经触发了，就先输入恢复密钥进系统再处理。
-7. **EFI 分区空间不够**：100 MiB 的 ESP 装 GRUB 主体已经偏紧。本指南默认把 ESP 挂到 `/boot/efi`、把内核留在 Btrfs 根分区的 `/boot`，就是为了少占 ESP。仍然不够时有三种办法：扩容 ESP 到 ≥ 512 MiB；在 Arch 那块盘新建 ESP；或者新建 1-2 GiB 的独立 `/boot` 分区，把内核和 initramfs 放进去。不要格式化 Windows 现有的 ESP。
+7. **EFI 分区空间不够**：100 MiB 的 ESP 装 GRUB 主体已经偏紧。本指南默认把 ESP 挂到 `/efi`、把内核留在 Btrfs 根分区的 `/boot`，就是为了少占 ESP。仍然不够时有三种办法：扩容 ESP 到 ≥ 512 MiB；在 Arch 那块盘新建 ESP；或者新建 1-2 GiB 的独立 `/boot` 分区，把内核和 initramfs 放进去。不要格式化 Windows 现有的 ESP。
 8. **桌面黑屏 / 登录循环**：先按 `Ctrl + Alt + F3`–`F6` 切到 TTY；部分笔记本要加 `Fn`。`F2` 有时是锁屏或图形会话，不行就继续试其他 F 键。登录后看 `journalctl -b -p warning` 和显示管理器日志。能进 TTY 通常就不用重装。
 9. **滚挂了进不去系统**：插安装 U 盘 → 进安装环境 → 按 13.11 挂载原系统 → `arch-chroot /mnt` → 该回滚的回滚（Btrfs 快照）、该重建的 initramfs / GRUB 就重建。**千万不要直接重新安装整个系统**。
 
